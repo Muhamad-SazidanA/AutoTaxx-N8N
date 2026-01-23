@@ -1,0 +1,395 @@
+/* Statistics Cards - Unified Modern Design */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, currentColor 0%, transparent 100%);
+    opacity: 0.8;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.04);
+}
+
+.stat-card.stat-credited {
+    color: #10b981;
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+}
+
+.stat-card.stat-uncredited {
+    color: #f59e0b;
+    background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+}
+
+.stat-card.stat-pending {
+    color: #6b7280;
+    background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+}
+
+.stat-card.stat-valid {
+    color: #3b82f6;
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+}
+
+.stat-card.stat-invalid {
+    color: #ef4444;
+    background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.08) rotate(2deg);
+}
+
+.stat-credited .stat-icon {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #059669;
+}
+
+.stat-uncredited .stat-icon {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #d97706;
+}
+
+.stat-pending .stat-icon {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    color: #4b5563;
+}
+
+.stat-valid .stat-icon {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #2563eb;
+}
+
+.stat-invalid .stat-icon {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #dc2626;
+}
+
+.stat-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2.5;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    margin-bottom: 0.375rem;
+}
+
+.stat-value {
+    font-size: 1.625rem;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1;
+    letter-spacing: -0.5px;
+}
+
+/* Table Improvements */
+.data-table {
+    min-width: 1600px;
+}
+
+/* Prevent text wrapping and truncation */
+.data-table td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.data-table th {
+    white-space: nowrap;
+}
+
+/* Checkbox */
+.data-table th:nth-child(1) {
+    width: 40px;
+    text-align: center;
+}
+
+.data-table td:nth-child(1) {
+    width: 40px;
+    text-align: center;
+}
+
+/* No Faktur */
+.data-table th:nth-child(2) {
+    min-width: 150px;
+    text-align: center;
+}
+
+.data-table td:nth-child(2) {
+    min-width: 150px;
+}
+
+/* Nama Penjual */
+.data-table th:nth-child(3) {
+    min-width: 180px;
+    text-align: center;
+}
+
+.data-table td:nth-child(3) {
+    min-width: 180px;
+}
+
+/* NPWP Penjual */
+.data-table th:nth-child(4) {
+    min-width: 140px;
+    text-align: center;
+}
+
+.data-table td:nth-child(4) {
+    min-width: 140px;
+}
+
+/* Tanggal Faktur */
+.data-table th:nth-child(5) {
+    min-width: 120px;
+    text-align: center;
+}
+
+.data-table td:nth-child(5) {
+    min-width: 120px;
+    text-align: center;
+}
+
+/* Tanggal */
+.data-table th:nth-child(6),
+.data-table td:nth-child(6) {
+    min-width: 130px;
+    text-align: right;
+}
+
+/* Harga Jual */
+.data-table th:nth-child(6) {
+    min-width: 130px;
+    text-align: center;
+}
+
+.data-table td:nth-child(6) {
+    min-width: 130px;
+    text-align: right;
+}
+
+/* PPN */
+.data-table th:nth-child(7) {
+    min-width: 120px;
+    text-align: center;
+}
+
+.data-table td:nth-child(7) {
+    min-width: 120px;
+    text-align: right;
+}
+
+/* Score */
+.data-table th:nth-child(8) {
+    min-width: 80px;
+    text-align: center;
+}
+
+.data-table td:nth-child(8) {
+    min-width: 80px;
+    text-align: center;
+}
+
+/* Status */
+.data-table th:nth-child(9) {
+    min-width: 120px;
+    text-align: center;
+}
+
+.data-table td:nth-child(9) {
+    min-width: 120px;
+    text-align: center;
+}
+
+/* Tanggal Compare */
+.data-table th:nth-child(10) {
+    min-width: 140px;
+    text-align: center;
+}
+
+.data-table td:nth-child(10) {
+    min-width: 140px;
+    text-align: center;
+}
+
+/* Approval */
+.data-table th:nth-child(11) {
+    min-width: 140px;
+    text-align: center;
+}
+
+.data-table td:nth-child(11) {
+    min-width: 140px;
+    text-align: center;
+}
+
+/* Aksi */
+.data-table th:nth-child(12) {
+    min-width: 100px;
+    text-align: center;
+}
+
+.data-table td:nth-child(12) {
+    min-width: 100px;
+    text-align: center;
+}
+
+/* Table wrapper for horizontal scroll */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Approval buttons in table cell - prevent wrapping */
+.data-table .approval-buttons {
+    white-space: nowrap;
+    min-width: 120px;
+}
+
+/* Table Footer - Per Page and Pagination */
+.table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: white;
+    border-top: 1px solid #e5e7eb;
+    border-radius: 0 0 12px 12px;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.per-page-control {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.per-page-control label {
+    font-weight: 500;
+}
+
+.per-page-select {
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25rem;
+}
+
+.per-page-select:hover {
+    border-color: #9ca3af;
+}
+
+.per-page-select:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.showing-text {
+    color: #9ca3af;
+    font-size: 0.875rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1280px) {
+    .stats-container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .stat-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .stat-value {
+        font-size: 1.375rem;
+    }
+
+    .stat-label {
+        font-size: 0.625rem;
+    }
+}
