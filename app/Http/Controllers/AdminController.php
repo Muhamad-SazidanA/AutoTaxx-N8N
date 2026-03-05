@@ -35,10 +35,111 @@ class AdminController extends Controller
     /**
      * Show users management page
      */
-    public function users()
+    public function users(Request $request)
     {
-        $users = User::orderBy('created_at', 'desc')->get();
-        return view('admin.users', compact('users'));
+        $perPage = $request->input('per_page', 5);
+
+        if ($perPage === 'all') {
+            $users = User::orderBy('created_at', 'desc')->paginate(PHP_INT_MAX);
+        } else {
+            $users = User::orderBy('created_at', 'desc')->paginate((int) $perPage);
+        }
+
+        // Count users by role
+        $adminCount = User::where('role', 'admin')->count();
+        $userCount = User::where('role', 'user')->count();
+
+        return view('admin.users', compact('users', 'adminCount', 'userCount'));
+    }
+
+    /**
+     * Get user data for modal (fakturs + activity logs)
+     */
+    public function getUserData($id)
+    {
+        try {
+            $user = User::findOrFail($id);
+
+            // Get user's fakturs
+            $fakturs = \App\Models\Faktur::where('user_id', $id)
+                ->orderBy('created_at', 'desc')
+                ->limit(100)
+                ->get()
+                ->map(function ($faktur) {
+                    return [
+                        'id' => $faktur->id,
+                        'nomor_faktur' => $faktur->nomor_faktur ?? '-',
+                        'jenis_faktur' => $faktur->jenis_faktur ?? '-',
+                        'nama_penjual' => $faktur->nama_penjual ?? '-',
+                        'npwp_penjual' => $faktur->npwp_penjual ?? '-',
+                        'tanggal_faktur' => $faktur->tanggal_faktur ?
+                            (is_string($faktur->tanggal_faktur) ?
+                                $faktur->tanggal_faktur :
+                                $faktur->tanggal_faktur->format('d/m/Y')) : '-',
+                        'harga_jual' => $faktur->harga_jual ?? 0,
+                        'ppn' => $faktur->ppn ?? 0,
+                        'score' => $faktur->score ?? '-',
+                        'status_faktur' => $faktur->status_faktur ?? 'PENDING',
+                        'compare_at' => $faktur->compare_at ?? null,
+                        'created_at' => $faktur->created_at,
+                        'updated_at' => $faktur->updated_at,
+                        'approval_status' => $faktur->approval_status ?? '-',
+                    ];
+                });
+
+            // Get user's activity logs
+            $activities = ActivityLog::where('user_id', $id)
+                ->orderBy('time', 'desc')
+                ->limit(100)
+                ->get()
+                ->map(function ($log) {
+                    return [
+                        'action' => $this->formatActionLabel($log->action ?? 'Unknown'),
+                        'description' => $log->description ?? '-',
+                        'created_at' => $log->time ?? now(),
+                        'ip_address' => $log->ip_address ?? '-',
+                        'user_agent' => $log->user_agent ?? '-',
+                    ];
+                });
+
+            return response()->json([
+                'success' => true,
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                ],
+                'fakturs' => $fakturs,
+                'activities' => $activities,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('getUserData error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memuat data user: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Shorten user agent string for display
+     */
+    protected function shortenUserAgent($userAgent)
+    {
+        if (empty($userAgent)) return '-';
+
+        // Extract browser name
+        if (stripos($userAgent, 'Chrome') !== false) {
+            return 'Chrome';
+        } elseif (stripos($userAgent, 'Firefox') !== false) {
+            return 'Firefox';
+        } elseif (stripos($userAgent, 'Safari') !== false) {
+            return 'Safari';
+        } elseif (stripos($userAgent, 'Edge') !== false) {
+            return 'Edge';
+        }
+
+        return substr($userAgent, 0, 30) . '...';
     }
 
     /**
@@ -46,6 +147,8 @@ class AdminController extends Controller
      */
     public function createUser(Request $request)
     {
+        \Log::info('createUser called', ['data' => $request->all()]);
+        
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -53,13 +156,15 @@ class AdminController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'phone' => $validated['phone'] ?? null,
             'role' => 'user',
         ]);
+        
+        \Log::info('User created successfully', ['user_id' => $user->id]);
 
         return redirect()->route('admin.users')->with('success', 'User berhasil ditambahkan');
     }
@@ -67,23 +172,41 @@ class AdminController extends Controller
     /**
      * Delete a user
      */
-    public function deleteUser($id)
+    public function deleteUser(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        \Log::info('deleteUser called with ID: ' . $id . ', User: ' . Auth::id());
+        try {
+            $user = User::findOrFail($id);
 
-        // Prevent deleting admin account
-        if ($user->role === 'admin') {
-            return back()->with('error', 'Tidak dapat menghapus akun admin');
+            // Prevent deleting admin account
+            if ($user->role === 'admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak dapat menghapus akun admin'
+                ], 403);
+            }
+
+            // Prevent deleting own account
+            if ($user->id === Auth::id()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak dapat menghapus akun sendiri'
+                ], 403);
+            }
+
+            $user->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'User berhasil dihapus'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Delete user error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menghapus user: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Prevent deleting own account
-        if ($user->id === (Auth::check() ? Auth::id() : null)) {
-            return back()->with('error', 'Tidak dapat menghapus akun sendiri');
-        }
-
-        $user->delete();
-
-        return redirect()->route('admin.users')->with('success', 'User berhasil dihapus');
     }
 
     /**
@@ -135,6 +258,9 @@ class AdminController extends Controller
             'email' => $user->email
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'User berhasil diperbarui', 'user' => $user]);
+        }
         return redirect()->route('admin.users')->with('success', 'User berhasil diperbarui');
     }
 
@@ -168,6 +294,7 @@ class AdminController extends Controller
                 return [
                     'id' => $faktur->id,
                     'nomor_faktur' => $faktur->nomor_faktur,
+                    'jenis_faktur' => $faktur->jenis_faktur ?? 'Masukan',
                     'tanggal_faktur' => $faktur->tanggal_faktur->format('d/m/Y'),
                     'nama_penjual' => $faktur->nama_penjual,
                     'harga_jual' => number_format($faktur->harga_jual, 0, ',', '.'),

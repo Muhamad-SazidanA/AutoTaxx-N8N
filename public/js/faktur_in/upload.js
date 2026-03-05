@@ -6,24 +6,61 @@ const csrfToken = document
     .querySelector('meta[name="csrf-token"]')
     ?.getAttribute("content");
 
-// Modern gradient "X" icon for error popups
+// Helper function to format date as DD-MM-YYYY
+function formatDateDMY(dateString) {
+    if (!dateString) return "-";
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+    } catch (e) {
+        return dateString;
+    }
+}
+
+// Helper function to format datetime as DD-MM-YYYY HH:mm
+function formatDateTimeDMY(dateString) {
+    if (!dateString) return "-";
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        return `${day}-${month}-${year} ${hours}:${minutes}`;
+    } catch (e) {
+        return dateString;
+    }
+}
+
+// Custom success icon SVG
+const CUSTOM_SUCCESS_ICON_SVG = `
+<div style="width: 80px; height: 80px; margin: 0 auto;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 100%; height: 100%; color: #10b981;">
+        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/>
+    </svg>
+</div>`;
+
+// Custom warning icon SVG
+const CUSTOM_WARNING_ICON_SVG = `
+<div style="width: 80px; height: 80px; margin: 0 auto;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 100%; height: 100%; color: #f59e0b;">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+    </svg>
+</div>`;
+
+// Custom error icon SVG
 const CUSTOM_ERROR_ICON_SVG = `
 <div style="width: 80px; height: 80px; margin: 0 auto;">
-    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
-        <defs>
-            <linearGradient id="errorGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#ff6b6b"/>
-                <stop offset="100%" style="stop-color:#ee5a52"/>
-            </linearGradient>
-            <filter id="modernShadow">
-                <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.2" flood-color="#ff6b6b"/>
-            </filter>
-        </defs>
-        <circle cx="40" cy="40" r="36" fill="url(#errorGradient)" filter="url(#modernShadow)" />
-        <g transform="translate(40,40)">
-            <line x1="-12" y1="-12" x2="12" y2="12" stroke="white" stroke-width="4" stroke-linecap="round" opacity="0.95" />
-            <line x1="12" y1="-12" x2="-12" y2="12" stroke="white" stroke-width="4" stroke-linecap="round" opacity="0.95" />
-        </g>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 100%; height: 100%; color: #ef4444;">
+        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9l-6 6M9 9l6 6"/>
     </svg>
 </div>`;
 
@@ -135,22 +172,15 @@ function handleFileSelect(file) {
     ];
     if (!validTypes.includes(file.type)) {
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "File Tidak Valid",
             text: "Hanya file JPG, PNG, dan PDF yang diperbolehkan",
-            confirmButtonText: "OK",
-            confirmButtonColor: "#ef4444",
+            showConfirmButton: false,
+            showCloseButton: true,
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
-            },
-            showClass: {
-                popup: "swal2-show",
-                backdrop: "swal2-backdrop-show",
-            },
-            hideClass: {
-                popup: "swal2-hide",
-                backdrop: "swal2-backdrop-hide",
+                icon: "swal2-icon-custom",
             },
         });
         return;
@@ -159,22 +189,15 @@ function handleFileSelect(file) {
     // Validate file size (10MB)
     if (file.size > 10 * 1024 * 1024) {
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "File Terlalu Besar",
             text: "Ukuran file maksimal 10MB",
-            confirmButtonText: "OK",
-            confirmButtonColor: "#ef4444",
+            showConfirmButton: false,
+            showCloseButton: true,
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
-            },
-            showClass: {
-                popup: "swal2-show",
-                backdrop: "swal2-backdrop-show",
-            },
-            hideClass: {
-                popup: "swal2-hide",
-                backdrop: "swal2-backdrop-hide",
+                icon: "swal2-icon-custom",
             },
         });
         return;
@@ -207,6 +230,7 @@ function handleFileSelect(file) {
         showConfirmButton: false,
         timer: 2000,
         timerProgressBar: true,
+        backdrop: false,
         didOpen: (toast) => {
             toast.addEventListener("mouseenter", Swal.stopTimer);
             toast.addEventListener("mouseleave", Swal.resumeTimer);
@@ -232,14 +256,15 @@ async function handleSubmit(e) {
 
     if (!currentFile) {
         Swal.fire({
-            icon: "warning",
+            iconHtml: CUSTOM_WARNING_ICON_SVG,
             title: "File Belum Dipilih",
             text: "Silakan pilih file terlebih dahulu",
-            confirmButtonText: "OK",
-            confirmButtonColor: "#f59e0b",
+            showConfirmButton: false,
+            showCloseButton: true,
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "swal2-icon-custom",
             },
         });
         return;
@@ -251,19 +276,12 @@ async function handleSubmit(e) {
     formData.append("ocr_source", ocrSource);
 
     // Show loading (no countdown)
-    Swal.fire({
-        title: "Memproses File",
-        html: "Sedang melakukan OCR dan validasi data",
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        customClass: {
-            popup: "animated-popup",
-        },
-        didOpen: () => {
-            Swal.showLoading();
-        },
-    });
+    // Show Custom Loading Modal
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    if (loadingOverlay) {
+        loadingOverlay.classList.add("active");
+        document.body.classList.add("modal-open"); // Prevent scrolling
+    }
 
     try {
         const response = await fetch("/faktur-in/upload", {
@@ -285,7 +303,11 @@ async function handleSubmit(e) {
         }
 
         // Close loading
-        Swal.close();
+        // Close loading modal
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove("active");
+            document.body.classList.remove("modal-open");
+        }
 
         if (result.success) {
             uploadedData = {
@@ -312,8 +334,8 @@ async function handleSubmit(e) {
                 iconHtml: CUSTOM_ERROR_ICON_SVG,
                 title: titleText,
                 text: bodyText,
-                confirmButtonText: "OK",
-                confirmButtonColor: "#ef4444",
+                showConfirmButton: false,
+                showCloseButton: true,
                 customClass: {
                     popup: "animated-popup",
                     confirmButton: "animated-button",
@@ -321,14 +343,19 @@ async function handleSubmit(e) {
             });
         }
     } catch (error) {
-        Swal.close();
+        // Close loading modal on error
+        const loadingOverlay = document.getElementById("loadingOverlay");
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove("active");
+            document.body.classList.remove("modal-open");
+        }
         console.error("Upload error:", error);
         Swal.fire({
             iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Error!",
             text: "Terjadi kesalahan saat menghubungi server",
-            confirmButtonText: "OK",
-            confirmButtonColor: "#ef4444",
+            showConfirmButton: false,
+            showCloseButton: true,
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
@@ -364,24 +391,18 @@ function showResultModal(data, isValid) {
                         data.score || "N/A"
                     }</span>
                 </div>
-                <div class="result-info" style="margin-top: 1rem; padding: 0.75rem; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #10b981;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                        <span style="color: #374151; font-weight: 500;">Status Coretax:</span>
-                        <span style="padding: 0.25rem 0.75rem; background: ${
+                <div class="result-info-box">
+                    <div class="info-row">
+                        <span class="info-label">Status Coretax:</span>
+                        <span class="status-badge status-${
                             data.statusFakturCoretax
-                                ? data.statusFakturCoretax === "CREDITED"
-                                    ? "#10b981"
-                                    : data.statusFakturCoretax === "UNCREDITED"
-                                      ? "#ef4444"
-                                      : "#6b7280"
-                                : "#6b7280"
-                        }; color: white; border-radius: 6px; font-size: 0.875rem; font-weight: 600;">${
-                            data.statusFakturCoretax || "PENDING"
-                        }</span>
+                                ? data.statusFakturCoretax.toLowerCase()
+                                : "pending"
+                        }">${data.statusFakturCoretax || "PENDING"}</span>
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="color: #374151; font-weight: 500;">Nama Penjual:</span>
-                        <span style="color: #1f2937; font-weight: 600;">${
+                    <div class="info-row">
+                        <span class="info-label">Nama Penjual:</span>
+                        <span class="info-value">${
                             data.SellerName || "N/A"
                         }</span>
                     </div>
@@ -458,7 +479,7 @@ function showResultModal(data, isValid) {
                         <span style="padding: 0.25rem 0.75rem; background: ${
                             data.statusFakturCoretax
                                 ? data.statusFakturCoretax === "CREDITED"
-                                    ? "#10b981"
+                                    ? "#002276"
                                     : data.statusFakturCoretax === "UNCREDITED"
                                       ? "#ef4444"
                                       : "#6b7280"
@@ -546,6 +567,7 @@ function showResultModal(data, isValid) {
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
+        backdrop: false,
     });
 
     Toast.fire({
@@ -604,27 +626,35 @@ function uploadAgain() {
 async function creditedAndSave() {
     Swal.fire({
         title: "Memproses...",
-        html: "Menyimpan data dan mengubah status menjadi CREDITED",
+        html: `
+            <p style="font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem;">Menyimpan data dan mengubah status menjadi CREDITED</p>
+            <div class="custom-loader-container">
+                <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                    <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                </svg>
+            </div>
+        `,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
         customClass: {
             popup: "animated-popup",
         },
-        didOpen: () => {
-            Swal.showLoading();
-        },
     });
 
     if (!uploadedData) {
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Gagal!",
             text: "Tidak ada data untuk disimpan",
             confirmButtonColor: "#ef4444",
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "swal2-icon-custom",
             },
             showClass: {
                 popup: "swal2-show",
@@ -662,50 +692,53 @@ async function creditedAndSave() {
             // Check if it's a duplicate error
             if (saveResult.duplicate && saveResult.existing_faktur) {
                 const existingInv = saveResult.existing_faktur;
+
+                // Compact warning icon SVG with orange gradient
                 Swal.fire({
-                    icon: "warning",
+                    iconHtml: CUSTOM_WARNING_ICON_SVG,
                     title: "Nomor Faktur Sudah Ada!",
                     html: `
-                        <div style="text-align: left; padding: 1rem;">
-                            <p style="margin-bottom: 1rem; color: #6b7280;">
-                                Nomor faktur <strong>${
+                        <div style="text-align: left; padding: 0.125rem 0.25rem;">
+                            <p style="margin-bottom: 0.375rem; color: #6b7280; font-size: 0.8125rem;">
+                                Nomor faktur <strong style="color: #111827;">${
                                     existingInv.nomor_faktur
-                                }</strong> sudah terdaftar dalam database.
+                                }</strong> sudah terdaftar.
                             </p>
-                            <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                                <p style="margin: 0.5rem 0; color: #374151;"><strong>Tanggal:</strong> ${
-                                    existingInv.tanggal_faktur
-                                }</p>
-                                <p style="margin: 0.5rem 0; color: #374151;"><strong>Status:</strong> <span style="padding: 0.25rem 0.5rem; background: ${
+                            <div style="background: #f9fafb; padding: 0.5rem 0.625rem; border-radius: 6px; margin-bottom: 0.375rem; border: 1px solid #e5e7eb;">
+                                <p style="margin: 0.125rem 0; color: #374151; font-size: 0.75rem;"><strong>Tanggal:</strong> <span style="color: #1f2937;">${formatDateDMY(
+                                    existingInv.tanggal_faktur,
+                                )}</span></p>
+                                <p style="margin: 0.125rem 0; color: #374151; font-size: 0.75rem;"><strong>Status:</strong> <span style="padding: 0.0625rem 0.375rem; background: ${
                                     existingInv.status_faktur === "CREDITED"
                                         ? "#10b981"
                                         : existingInv.status_faktur ===
                                             "INVALID"
                                           ? "#6b7280"
                                           : "#ef4444"
-                                }; color: white; border-radius: 4px; font-size: 0.875rem;">${
+                                }; color: white; border-radius: 4px; font-size: 0.625rem; font-weight: 600;">${
                                     existingInv.status_faktur === "INVALID"
                                         ? "PENDING"
                                         : existingInv.status_faktur
                                 }</span></p>
-                                <p style="margin: 0.5rem 0; color: #374151;"><strong>Dibuat:</strong> ${
-                                    existingInv.created_at
-                                }</p>
+                                <p style="margin: 0.125rem 0; color: #374151; font-size: 0.75rem;"><strong>Dibuat:</strong> <span style="color: #1f2937;">${formatDateTimeDMY(
+                                    existingInv.created_at,
+                                )}</span></p>
                             </div>
-                            <p style="color: #6b7280; font-size: 0.9rem;">
-                                <strong>Catatan:</strong> Satu nomor faktur hanya dapat diinput sekali untuk menghindari duplikasi data.
+                            <p style="color: #9ca3af; font-size: 0.625rem; line-height: 1.3;">
+                                <strong>Catatan:</strong> Satu nomor faktur hanya dapat diinput sekali.
                             </p>
                         </div>
                     `,
                     confirmButtonText: "Lihat di Dashboard",
-                    confirmButtonColor: "#3b82f6",
+                    confirmButtonColor: "#002276",
                     showCancelButton: true,
-                    cancelButtonText: "Upload Faktur Lain",
+                    cancelButtonText: "Upload Lain",
                     cancelButtonColor: "#6b7280",
                     customClass: {
                         popup: "animated-popup",
                         confirmButton: "animated-button",
                         cancelButton: "animated-button",
+                        icon: "swal2-icon-custom",
                     },
                     showClass: {
                         popup: "swal2-show",
@@ -725,13 +758,14 @@ async function creditedAndSave() {
                 });
             } else {
                 Swal.fire({
-                    icon: "error",
+                    iconHtml: CUSTOM_ERROR_ICON_SVG,
                     title: "Gagal!",
                     text: saveResult.message || "Gagal menyimpan faktur",
                     confirmButtonColor: "#ef4444",
                     customClass: {
                         popup: "animated-popup",
                         confirmButton: "animated-button",
+                        icon: "swal2-icon-custom",
                     },
                     showClass: {
                         popup: "swal2-show",
@@ -764,7 +798,7 @@ async function creditedAndSave() {
 
         if (changeStatusResult.success) {
             Swal.fire({
-                icon: "success",
+                iconHtml: CUSTOM_SUCCESS_ICON_SVG,
                 title: "Berhasil!",
                 text: "Data berhasil disimpan dengan status CREDITED",
                 html: "Data berhasil disimpan dengan status CREDITED<br><small>Menuju halaman Data Faktur...</small>",
@@ -773,6 +807,7 @@ async function creditedAndSave() {
                 timerProgressBar: true,
                 customClass: {
                     popup: "animated-popup",
+                    icon: "swal2-icon-custom",
                 },
                 showClass: {
                     popup: "swal2-show",
@@ -791,7 +826,7 @@ async function creditedAndSave() {
             });
         } else {
             Swal.fire({
-                icon: "error",
+                iconHtml: CUSTOM_ERROR_ICON_SVG,
                 title: "Gagal!",
                 text:
                     changeStatusResult.message ||
@@ -800,6 +835,7 @@ async function creditedAndSave() {
                 customClass: {
                     popup: "animated-popup",
                     confirmButton: "animated-button",
+                    icon: "swal2-icon-custom",
                 },
                 showClass: {
                     popup: "swal2-show",
@@ -814,13 +850,14 @@ async function creditedAndSave() {
     } catch (error) {
         console.error("CREDITED & Save error:", error);
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Error!",
             text: "Terjadi kesalahan saat menyimpan data",
             confirmButtonColor: "#ef4444",
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "swal2-icon-custom",
             },
             showClass: {
                 popup: "swal2-show",
@@ -837,13 +874,14 @@ async function creditedAndSave() {
 async function saveFaktur() {
     if (!uploadedData) {
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Gagal!",
             text: "Tidak ada data untuk disimpan",
             confirmButtonColor: "#ef4444",
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "swal2-icon-custom",
             },
             showClass: {
                 popup: "swal2-show",
@@ -873,27 +911,28 @@ async function saveFaktur() {
             ? "Valid (OCR Sempurna)"
             : "Unvalid (OCR Perlu Review)";
 
-    // Show confirmation
+    // Show confirmation - compact style
     const result = await Swal.fire({
         title: "Simpan ke Database?",
         html: `
-            <div style="text-align: left;">
-                <p><strong>Status Faktur:</strong> ${finalStatus}</p>
-                <p><strong>Validasi OCR:</strong> ${scoreStatus} (${
+            <div style="text-align: left; font-size: 0.8125rem;">
+                <p style="margin: 0.25rem 0;"><strong>Status Faktur:</strong> ${finalStatus}</p>
+                <p style="margin: 0.25rem 0;"><strong>Validasi OCR:</strong> ${scoreStatus} (${
                     uploadedData.score || "0/7"
                 })</p>
             </div>
         `,
-        icon: "question",
+        iconHtml: CUSTOM_WARNING_ICON_SVG,
         showCancelButton: true,
-        confirmButtonColor: "#10b981",
+        confirmButtonColor: "#002276",
         cancelButtonColor: "#6b7280",
         confirmButtonText: "Ya, Simpan",
         cancelButtonText: "Batal",
         customClass: {
-            popup: "animated-popup",
+            popup: "animated-popup compact-popup",
             confirmButton: "animated-button",
             cancelButton: "animated-button",
+            icon: "swal2-icon-custom",
         },
         showClass: {
             popup: "swal2-show",
@@ -909,18 +948,25 @@ async function saveFaktur() {
         return;
     }
 
-    // Show loading
+    // Show loading - compact style
     Swal.fire({
         title: "Menyimpan...",
-        html: "Sedang menyimpan faktur ke database",
+        html: `
+            <p style="font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem;">Sedang menyimpan faktur</p>
+            <div class="custom-loader-container">
+                <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                    <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                </svg>
+            </div>
+        `,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
         customClass: {
             popup: "animated-popup",
-        },
-        didOpen: () => {
-            Swal.showLoading();
         },
     });
 
@@ -943,28 +989,16 @@ async function saveFaktur() {
 
         if (saveResult.success) {
             const redirectResult = await Swal.fire({
-                icon: "success",
+                iconHtml: CUSTOM_SUCCESS_ICON_SVG,
                 title: "Berhasil!",
                 text: "Faktur berhasil disimpan ke database",
-                confirmButtonText: "Lihat Data Faktur",
-                confirmButtonColor: "#10b981",
-                showCancelButton: true,
-                cancelButtonText: "Upload Lagi",
-                cancelButtonColor: "#6b7280",
                 timer: 5000,
                 timerProgressBar: true,
+                showConfirmButton: false,
+                showCancelButton: false,
                 customClass: {
                     popup: "animated-popup",
-                    confirmButton: "animated-button",
-                    cancelButton: "animated-button",
-                },
-                showClass: {
-                    popup: "swal2-show",
-                    backdrop: "swal2-backdrop-show",
-                },
-                hideClass: {
-                    popup: "swal2-hide",
-                    backdrop: "swal2-backdrop-hide",
+                    icon: "swal2-icon-custom",
                 },
             });
 
@@ -995,45 +1029,67 @@ async function saveFaktur() {
             // Check if it's a duplicate error
             if (saveResult.duplicate && saveResult.existing_faktur) {
                 const existingInv = saveResult.existing_faktur;
+
+                // Compact warning icon SVG with orange gradient
+                const customWarningIcon = `
+                <div style="width: 48px; height: 48px; margin: 0 auto 0.75rem;">
+                    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                        <defs>
+                            <linearGradient id="warningGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#f59e0b"/>
+                                <stop offset="100%" style="stop-color:#d97706"/>
+                            </linearGradient>
+                            <filter id="warningShadow2">
+                                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15" flood-color="#f59e0b"/>
+                            </filter>
+                        </defs>
+                        <circle cx="40" cy="40" r="36" fill="url(#warningGradient2)" filter="url(#warningShadow2)" />
+                        <g transform="translate(40,40)">
+                            <path d="M 0,-16 L 0,4" stroke="white" stroke-width="4" stroke-linecap="round" opacity="0.95" />
+                            <circle cx="0" cy="12" r="2.5" fill="white" opacity="0.95" />
+                        </g>
+                    </svg>
+                </div>`;
+
                 Swal.fire({
-                    icon: "warning",
+                    iconHtml: customWarningIcon,
                     title: "Nomor Faktur Sudah Ada!",
                     html: `
-                        <div style="text-align: left; padding: 1rem;">
-                            <p style="margin-bottom: 1rem; color: #6b7280;">
-                                Nomor faktur <strong>${
+                        <div style="text-align: left; padding: 0.25rem 0.5rem;">
+                            <p style="margin-bottom: 0.5rem; color: #6b7280; font-size: 0.835rem;">
+                                Nomor faktur <strong style="color: #111827;">${
                                     existingInv.nomor_faktur
-                                }</strong> sudah terdaftar dalam database.
+                                }</strong> sudah terdaftar.
                             </p>
-                            <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                                <p style="margin: 0.5rem 0; color: #374151;"><strong>Tanggal:</strong> ${
-                                    existingInv.tanggal_faktur
-                                }</p>
-                                <p style="margin: 0.5rem 0; color: #374151;"><strong>Status:</strong> <span style="padding: 0.25rem 0.5rem; background: ${
+                            <div style="background: #f9fafb; padding: 0.625rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; border: 1px solid #e5e7eb;">
+                                <p style="margin: 0.1875rem 0; color: #374151; font-size: 0.78rem;"><strong>Tanggal:</strong> <span style="color: #1f2937;">${formatDateDMY(
+                                    existingInv.tanggal_faktur,
+                                )}</span></p>
+                                <p style="margin: 0.1875rem 0; color: #374151; font-size: 0.78rem;"><strong>Status:</strong> <span style="padding: 0.0625rem 0.375rem; background: ${
                                     existingInv.status_faktur === "CREDITED"
                                         ? "#10b981"
                                         : existingInv.status_faktur ===
                                             "INVALID"
                                           ? "#6b7280"
                                           : "#ef4444"
-                                }; color: white; border-radius: 4px; font-size: 0.875rem;">${
+                                }; color: white; border-radius: 4px; font-size: 0.65rem; font-weight: 600;">${
                                     existingInv.status_faktur === "INVALID"
                                         ? "PENDING"
                                         : existingInv.status_faktur
                                 }</span></p>
-                                <p style="margin: 0.5rem 0; color: #374151;"><strong>Dibuat:</strong> ${
-                                    existingInv.created_at
-                                }</p>
+                                <p style="margin: 0.1875rem 0; color: #374151; font-size: 0.78rem;"><strong>Dibuat:</strong> <span style="color: #1f2937;">${formatDateTimeDMY(
+                                    existingInv.created_at,
+                                )}</span></p>
                             </div>
-                            <p style="color: #6b7280; font-size: 0.9rem;">
-                                <strong>Catatan:</strong> Satu nomor faktur hanya dapat diinput sekali untuk menghindari duplikasi data.
+                            <p style="color: #9ca3af; font-size: 0.65rem; line-height: 1.4;">
+                                <strong>Catatan:</strong> Satu nomor faktur hanya dapat diinput sekali.
                             </p>
                         </div>
                     `,
                     confirmButtonText: "Lihat di Dashboard",
-                    confirmButtonColor: "#3b82f6",
+                    confirmButtonColor: "#002276",
                     showCancelButton: true,
-                    cancelButtonText: "Upload Faktur Lain",
+                    cancelButtonText: "Upload Lain",
                     cancelButtonColor: "#6b7280",
                     customClass: {
                         popup: "animated-popup",
@@ -1061,13 +1117,14 @@ async function saveFaktur() {
             } else {
                 // Regular error
                 Swal.fire({
-                    icon: "error",
+                    iconHtml: CUSTOM_ERROR_ICON_SVG,
                     title: "Gagal!",
                     text: saveResult.message || "Gagal menyimpan faktur",
                     confirmButtonColor: "#ef4444",
                     customClass: {
                         popup: "animated-popup",
                         confirmButton: "animated-button",
+                        icon: "swal2-icon-custom",
                     },
                 });
             }
@@ -1075,13 +1132,14 @@ async function saveFaktur() {
     } catch (error) {
         console.error("Save error:", error);
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Error!",
             text: "Terjadi kesalahan",
             confirmButtonColor: "#ef4444",
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "swal2-icon-custom",
             },
         });
     }
@@ -1148,7 +1206,7 @@ function showToast(message, type) {
         top: 20px;
         right: 20px;
         padding: 1rem 1.5rem;
-        background: ${type === "success" ? "#10b981" : "#ef4444"};
+        background: ${type === "success" ? "#002276" : "#ef4444"};
         color: white;
         border-radius: 8px;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);

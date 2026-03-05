@@ -9,6 +9,8 @@ class Faktur extends Model
 {
     use HasFactory;
 
+    protected $table = 'fakturs';
+
     protected $fillable = [
         'user_id',
         'nomor_faktur',

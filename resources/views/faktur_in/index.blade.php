@@ -3,26 +3,107 @@
 @section('title', 'Data Faktur - AutoTax')
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('css/faktur_in/index.css') }}">
     <style>
         /* Enhanced Dashboard Styling */
+        /* Enhanced Dashboard Styling - Split Header */
         .page-header {
-            background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
-            padding: 2rem;
-            border-radius: 16px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
-            margin-bottom: 2rem;
+            background: transparent;
+            padding: 0;
+            padding-right: 2px;
+            /* Prevent edge-case scrolling */
+            border: none;
+            box-shadow: none;
+            margin-bottom: -1px;
+            /* Slight overlap to connect tab */
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            position: relative;
+            z-index: 10;
+            overflow: visible;
+            /* Allow tab overlap, prevent internal scrollbars */
+        }
+
+        .header-tab {
+            background: #002070;
+            padding: 0.5rem 1.25rem;
+            /* Slimmer padding */
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            /* Strong downward shadow */
+            /* Ensure text inside is white */
+            color: #ffffff;
+            height: 42px;
+            /* Fixed height for consistency */
+            box-sizing: border-box;
+        }
+
+        .header-tab .page-title {
+            margin-bottom: 0;
         }
 
         .page-title {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent background-clip: text;
-            margin-bottom: 0.5rem;
+            color: #ffffff;
+            font-size: 0.95rem;
+            /* Slightly smaller for slimmer look */
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            /* Increased spacing for balance */
+            line-height: 1;
+            /* Ensure centering */
         }
 
-        .page-description {
-            font-weight: 500;
+        /* Header Button - Blue Action Style (Standalone) */
+        /* Header Button - Tab Style (Right) */
+        .btn-header-action {
+            background: linear-gradient(45deg, #002276, #0044cc, #002276);
+            background-size: 200% auto;
+            background-position: 0% 50%;
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            /* Match header-tab padding */
+            font-size: 0.8125rem;
+            /* Slightly smaller text */
+            border-radius: 12px 12px 0 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            transition: background-position 0.5s ease;
+            text-decoration: none;
+            margin-bottom: -1px;
+            /* Align flush with bottom, overlapping border */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            /* Strong downward shadow */
+            height: 42px;
+            /* Fixed height for consistency */
+            box-sizing: border-box;
+            overflow: hidden;
+            /* Prevent scrollbar artifacts */
+            white-space: nowrap;
+            /* Ensure text doesn't wrap */
+            cursor: pointer;
+        }
+
+        .btn-header-action:hover {
+            background-position: 100% 50%;
+        }
+
+        .btn-header-action:active {
+            background-position: 0% 50%;
+            /* Reset or specific active state */
+        }
+
+        .btn-header-action svg {
+            width: 18px;
+            height: 18px;
         }
 
         /* Enhanced Filter Controls */
@@ -118,7 +199,7 @@
 
         .search-input:focus {
             outline: none;
-            border-color: #6366f1;
+            border-color: #002276;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
             background: #ffffff;
         }
@@ -204,7 +285,7 @@
 
         .filter-trigger:focus {
             outline: none;
-            border-color: #6366f1;
+            border-color: #002276;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
             background: #ffffff;
         }
@@ -267,19 +348,19 @@
 
         .filter-option:hover {
             background: #f0f4ff;
-            color: #6366f1;
+            color: #002276;
             transform: translateX(2px);
         }
 
         .filter-option[data-selected="true"] {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            background: linear-gradient(135deg, #002276 0%, #002070 100%);
             color: #ffffff;
             font-weight: 600;
             box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
         }
 
         .filter-option[data-selected="true"]:hover {
-            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            background: linear-gradient(135deg, #002070 0%, #4338ca 100%);
             transform: translateX(2px);
         }
 
@@ -332,15 +413,15 @@
         }
 
         .btn-secondary {
-            background: linear-gradient(135deg, #334155 0%, #475569 100%);
+            background: linear-gradient(135deg, #002276 0%, #059669 100%);
             color: #ffffff;
-            box-shadow: 0 2px 8px rgba(51, 65, 85, 0.25);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
         }
 
         .btn-secondary:hover {
-            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.35);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
         }
 
         .btn-outline {
@@ -472,393 +553,970 @@
                 width: 100%;
             }
         }
+
+        .data-table-container {
+            background: #ffffff;
+            /* Top-left is 0 for tab connection, others rounded */
+            border-radius: 0 12px 12px 12px;
+            border: 1px solid #e5e7eb;
+            /* border-top: none; -- Removed this so we have a border where the tab isn't */
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            /* Important: z-index lower than header tab to allow overlap */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Tab Navigation */
+        .table-tabs {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0 0.5rem;
+            /* Smaller padding when sidebar open */
+            border-bottom: 1px solid #e5e7eb;
+            background: #fafbfc;
+            flex-wrap: nowrap;
+        }
+
+        /* More padding when sidebar is collapsed */
+        .sidebar-collapsed .table-tabs {
+            padding: 0 1rem;
+        }
+
+        .table-tab {
+            padding: 0.875rem 0.5rem;
+            /* Smaller padding when sidebar open */
+            font-size: 0.75rem;
+            /* Smaller font when sidebar open */
+            font-weight: 500;
+            color: #6b7280;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s ease, padding 0.3s ease, font-size 0.3s ease;
+            /* Smooth transition */
+            white-space: nowrap;
+        }
+
+        /* Restore padding and font size when sidebar is collapsed for a wider view */
+        .sidebar-collapsed .table-tab {
+            padding: 0.875rem 1.25rem;
+            font-size: 0.8125rem;
+        }
+
+        /* Tab count - smaller when sidebar open */
+        .table-tab .tab-count {
+            font-size: 0.7rem;
+        }
+
+        .sidebar-collapsed .table-tab .tab-count {
+            font-size: inherit;
+        }
+
+        .table-tab:hover {
+            color: #002070;
+        }
+
+        .table-tab.active {
+            color: #002070;
+            font-weight: 600;
+        }
+
+        .table-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #002070;
+        }
+
+        .table-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            /* Smaller gap when sidebar open */
+            margin-left: auto;
+            padding: 0.5rem 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-collapsed .table-controls {
+            gap: 0.5rem;
+        }
+
+        .table-control-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.4rem 0.5rem;
+            /* Smaller when sidebar open */
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #374151;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-collapsed .table-control-btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8125rem;
+            gap: 0.375rem;
+        }
+
+        .table-control-btn:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .table-control-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .sidebar-collapsed .table-control-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .refresh-btn {
+            padding: 0.4rem;
+        }
+
+        .sidebar-collapsed .refresh-btn {
+            padding: 0.5rem;
+        }
+
+        .refresh-btn.spinning svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .table-search {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.5rem;
+            /* Smaller when sidebar open */
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            min-width: 100px;
+            /* Smaller min-width when sidebar open */
+            max-width: 140px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-collapsed .table-search {
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            min-width: 180px;
+            max-width: none;
+        }
+
+        .table-search svg {
+            width: 14px;
+            height: 14px;
+            color: #9ca3af;
+            flex-shrink: 0;
+        }
+
+        .sidebar-collapsed .table-search svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .table-search-input {
+            border: none;
+            outline: none;
+            font-size: 0.75rem;
+            width: 100%;
+            background: transparent;
+        }
+
+        .sidebar-collapsed .table-search-input {
+            font-size: 0.8125rem;
+        }
+
+        .table-search-input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Table Scroll Wrapper */
+        .table-scroll-wrapper {
+            overflow-x: auto;
+            overflow-y: visible;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .table-scroll-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .table-scroll-wrapper::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .table-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        /* Data Table */
+        .data-table {
+            width: auto;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+            min-width: 100%;
+        }
+
+        .data-table thead {
+            background: #fafbfc;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .data-table thead tr {
+            position: relative;
+        }
+
+        .data-table th {
+            padding: 0.875rem 1rem;
+            text-align: center;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            color: #6b7280;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: #fafbfc;
+            vertical-align: middle;
+        }
+
+        /* Sticky columns in header */
+        .data-table thead th.sticky-col {
+            position: sticky;
+            top: 0;
+            z-index: 12;
+            background: #fafbfc;
+        }
+
+        .data-table thead th.col-checkbox {
+            padding: 0.875rem 0.5rem 0.875rem 1rem;
+        }
+
+        .data-table thead th.sticky-col-end {
+            position: sticky;
+            top: 0;
+            z-index: 12;
+            background: #fafbfc;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: background 0.15s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .data-table td {
+            padding: 0.875rem 1rem;
+            color: #374151;
+            white-space: nowrap;
+            text-align: center;
+            /* Ensure content is vertically centered across rows */
+            vertical-align: middle;
+        }
+
+        /* Consistent styling for all sticky columns */
+        .data-table .sticky-col {
+            padding: 0.875rem 0.5rem;
+        }
+
+        .data-table .col-checkbox {
+            padding: 2rem 0.875rem 2rem 1.5rem;
+            text-align: center;
+            width: 52px;
+            min-width: 52px;
+        }
+
+        /* Header checkbox cell */
+        .data-table thead .col-checkbox {
+            padding: 1rem 1rem;
+        }
+
+        /* Sticky Columns - Left Side */
+        .sticky-col {
+            position: sticky;
+            background: #ffffff;
+            z-index: 2;
+        }
+
+        .data-table tbody tr:hover .sticky-col {
+            background: #f9fafb;
+        }
+
+        .col-checkbox {
+            position: sticky;
+            left: 0;
+            width: 52px;
+            min-width: 52px;
+        }
+
+        .data-table thead .col-checkbox {
+            left: 0;
+            z-index: 22;
+        }
+
+        .data-table tbody .col-checkbox {
+            position: sticky;
+            left: 0;
+            z-index: 13;
+            vertical-align: middle;
+        }
+
+        /* Row number/checkbox cell */
+        .checkbox-cell {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 14px;
+            height: 14px;
+            vertical-align: middle;
+        }
+
+        .row-number {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 500;
+            transition: opacity 0.15s ease;
+            line-height: 1;
+        }
+
+        .checkbox-cell .custom-checkbox {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            accent-color: #002070;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .data-table tbody tr:hover .row-number {
+            opacity: 0;
+        }
+
+        .data-table tbody tr:hover .checkbox-cell .custom-checkbox {
+            opacity: 1;
+        }
+
+        .checkbox-cell .custom-checkbox:checked {
+            opacity: 1;
+        }
+
+        .checkbox-cell .custom-checkbox:checked+.row-number {
+            opacity: 0;
+        }
+
+        /* Header checkbox: always visible with proper styling */
+        .data-table thead .custom-checkbox {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            cursor: pointer;
+            accent-color: #002070;
+            opacity: 1 !important;
+            position: relative !important;
+        }
+
+        .col-faktur {
+            position: sticky;
+            left: 52px;
+            width: 150px;
+            min-width: 150px;
+        }
+
+        .data-table thead .col-faktur {
+            left: 52px;
+            z-index: 20;
+        }
+
+        .data-table tbody .col-faktur {
+            position: sticky;
+            left: 52px;
+            z-index: 11;
+        }
+
+        .col-status {
+            position: sticky;
+            left: 202px;
+            width: 100px;
+            min-width: 100px;
+        }
+
+        .data-table thead .col-status {
+            left: 202px;
+            z-index: 19;
+        }
+
+        .data-table tbody .col-status {
+            position: sticky;
+            left: 202px;
+            z-index: 10;
+        }
+
+        /* Shadow for last sticky column on left */
+        .col-status::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -10px;
+            bottom: 0;
+            width: 10px;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.04), transparent);
+            pointer-events: none;
+        }
+
+        /* Selection Counter */
+        .selection-counter {
+            display: none;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .selection-counter.show {
+            display: flex;
+        }
+
+        .selection-counter span {
+            font-weight: 600;
+            color: #002070;
+        }
+
+        /* Sticky Column - Right Side (Aksi) */
+        .sticky-col-end {
+            position: sticky;
+            right: 0;
+            background: #ffffff;
+            z-index: 2;
+            width: 70px;
+            min-width: 70px;
+        }
+
+        .data-table tbody tr:hover .sticky-col-end {
+            background: #f9fafb;
+        }
+
+        .data-table tbody .sticky-col-end {
+            position: sticky;
+            right: 0;
+            z-index: 2;
+        }
+
+        .sticky-col-end::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -10px;
+            bottom: 0;
+            width: 10px;
+            background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent);
+            pointer-events: none;
+        }
+
+        .col-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .data-table thead .col-action {
+            position: sticky;
+            right: 0;
+            top: 0;
+            z-index: 13;
+        }
+
+        /* Scrollable columns */
+        .scrollable-col {
+            min-width: 140px;
+            text-align: center;
+        }
+
+        /* Cell Styles */
+        .cell-faktur {
+            font-weight: 600;
+            color: #1f2937;
+            display: block;
+            text-align: center;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.25rem 0.625rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            /* Normalize line-height to avoid baseline misalignment */
+            line-height: 1;
+        }
+
+        .status-pill.status-credited {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pill.status-pending {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .status-pill.status-uncredited {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Score Pill */
+        .score-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+        }
+
+        .score-pill.score-perfect {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .score-pill.score-partial {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* Approval Actions */
+        .approval-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-width: 140px;
+        }
+
+        .approval-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.625rem;
+            font-weight: 600;
+            border: 1px solid;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+        }
+
+        .approval-btn.btn-credited {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+            color: #059669;
+        }
+
+        .approval-btn.btn-credited:hover:not(:disabled):not(.disabled) {
+            background: #d1fae5;
+        }
+
+        .approval-btn.btn-uncredited {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #d97706;
+        }
+
+        .approval-btn.btn-uncredited:hover:not(:disabled):not(.disabled) {
+            background: #fef3c7;
+        }
+
+        .approval-btn.btn-pending {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: #6b7280;
+        }
+
+        .approval-btn.btn-pending:hover:not(:disabled):not(.disabled) {
+            background: #e5e7eb;
+        }
+
+        .approval-btn:disabled,
+        .approval-btn.disabled {
+            opacity: 1;
+            background-color: #f3f4f6;
+            color: #9ca3af;
+            border-color: #e5e7eb;
+            cursor: not-allowed;
+            pointer-events: none;
+            box-shadow: none;
+        }
+
+        /* Action Menu */
+        .col-action {
+            position: relative;
+            overflow: visible !important;
+        }
+
+        .action-menu-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #9ca3af;
+            transition: all 0.15s ease;
+            margin: 0 auto;
+        }
+
+        .action-menu-btn:hover {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .action-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0.5rem;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            min-width: 160px;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.15s ease;
+        }
+
+        .action-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0.5rem;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            min-width: 150px;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.15s ease;
+        }
+
+        .action-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .action-dropdown-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .action-dropdown-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        .action-dropdown-item:hover {
+            background: #f3f4f6;
+        }
+
+        .action-dropdown-item svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .action-dropdown-item.danger {
+            color: #dc2626;
+        }
+
+        .action-dropdown-item.danger:hover {
+            background: #fef2f2;
+        }
+
+        /* Custom Checkbox */
+        .custom-checkbox {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            accent-color: #002070;
+        }
+
+        /* Align checkbox in center of cell */
+        .col-checkbox {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Table Footer - Floating Bottom Right */
+        .table-footer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.6);
+            border-radius: 14px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+            font-size: 0.8125rem;
+            z-index: 900;
+            gap: 1.25rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .table-footer:hover {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Add bottom spacing so table content isn't hidden behind floating bar */
+        .container {
+            padding-bottom: 80px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .table-tabs {
+                flex-wrap: wrap;
+                gap: 0;
+            }
+
+            .table-controls {
+                width: 100%;
+                margin-top: 0.5rem;
+                padding-top: 0.5rem;
+                border-top: 1px solid #e5e7eb;
+            }
+
+            .table-search {
+                flex: 1;
+            }
+        }
     </style>
 @endpush
 
 @section('content')
     <div class="container">
         <div class="page-header">
-            <div>
-                <h1 class="page-title">Data Faktur</h1>
-                <p class="page-description">
-                    AutoTax - Kelola dan tinjau semua data yang telah diproses
-                </p>
+            <div class="header-tab">
+                <h1 class="page-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Daftar Faktur Pajak Masukan
+                </h1>
             </div>
-            <a href="{{ route('faktur_in.upload') }}" class="btn btn-primary">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            <a href="{{ route('faktur_in.upload') }}" class="btn-header-action" style="font-weight: 700;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 3;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Upload Baru</span>
+                <span>Upload Data Faktur</span>
             </a>
         </div>
+        <!-- Data Table -->
+        <div class="data-table-container">
+            <!-- Tab Navigation -->
+            <div class="table-tabs">
+                <button type="button" class="table-tab active" data-filter="all">
+                    All Files <span class="tab-count">({{ $fakturs->total() }})</span>
+                </button>
+                <button type="button" class="table-tab" data-filter="credited">
+                    Credited <span class="tab-count">({{ $creditedCount }})</span>
+                </button>
+                <button type="button" class="table-tab" data-filter="pending">
+                    Pending <span class="tab-count">({{ $pendingCount }})</span>
+                </button>
+                <button type="button" class="table-tab" data-filter="uncredited">
+                    Uncredited <span class="tab-count">({{ $uncreditedCount }})</span>
+                </button>
+                <button type="button" class="table-tab" data-filter="valid">
+                    Valid <span class="tab-count">({{ $validCount }})</span>
+                </button>
+                <button type="button" class="table-tab" data-filter="invalid">
+                    Invalid <span class="tab-count">({{ $invalidCount }})</span>
+                </button>
 
-
-        <!-- Statistics Cards -->
-        <div class="stats-container">
-            @php
-                // SEMUA USER MELIHAT SEMUA DATA - tidak ada filter berdasarkan user_id
-                $baseQuery = \App\Models\Faktur::query();
-                $totalFakturs = (clone $baseQuery)->count();
-                $creditedCount = (clone $baseQuery)->where('status_faktur', 'CREDITED')->count();
-                $uncreditedCount = (clone $baseQuery)->where('status_faktur', 'UNCREDITED')->count();
-                // PENDING: status_faktur = 'PENDING' (termasuk default ketika statusFakturCoretax kosong)
-                // ATAU status_faktur = 'INVALID' (data lama sebelum perubahan logic)
-                $pendingCount = (clone $baseQuery)->whereIn('status_faktur', ['PENDING', 'INVALID'])->count();
-                $validCount = (clone $baseQuery)->where('score', '7/7')->count();
-                $invalidCount = (clone $baseQuery)->where('score', '!=', '7/7')->count();
-
-                // Get all users who have uploaded data
-                $uploaders = \App\Models\User::whereIn(
-                    'id',
-                    \App\Models\Faktur::whereNotNull('uploaded_by')->distinct()->pluck('uploaded_by'),
-                )->get();
-
-                // Get all users who have performed actions
-                $actionUsers = \App\Models\User::whereIn(
-                    'id',
-                    \App\Models\Faktur::whereNotNull('action_by_user_id')->distinct()->pluck('action_by_user_id'),
-                )->get();
-            @endphp <div class="stat-card stat-credited">
-                <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <div class="stat-label">CREDITED</div>
-                    <div class="stat-value">{{ $creditedCount }}</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-uncredited">
-                <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <div class="stat-label">UNCREDITED</div>
-                    <div class="stat-value">{{ $uncreditedCount }}</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-pending">
-                <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <div class="stat-label">PENDING</div>
-                    <div class="stat-value">{{ $pendingCount }}</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-valid">
-                <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <div class="stat-label">VALID</div>
-                    <div class="stat-value">{{ $validCount }}</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-invalid">
-                <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <div class="stat-label">INVALID</div>
-                    <div class="stat-value">{{ $invalidCount }}</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Filters -->
-        <div class="filters-container">
-            <form id="filterForm" class="filters-form">
-                <!-- Search Section - Full Width -->
-                <div class="search-section">
-                    <label class="search-label">Cari</label>
-                    <div class="search-input-wrapper">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                <!-- Right side controls -->
+                <div class="table-controls">
+                    <button type="button" class="table-control-btn refresh-btn" title="Refresh">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                    <div class="table-search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
-                        <input type="text" name="search" class="search-input"
-                            placeholder="Cari berdasarkan nomor Faktur, NPWP, nama..." value="{{ request('search') }}">
+                        <input type="text" placeholder="Search" class="table-search-input">
                     </div>
+                    <button type="button" class="table-control-btn columns-btn" title="Columns">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+                        </svg>
+                    </button>
                 </div>
+            </div>
 
-                <!-- Bottom Section: Filters Grid + Action Buttons -->
-                <div class="bottom-section">
-                    <!-- Filters Grid -->
-                    <div class="filters-grid">
-                        <!-- Status Filter Dropdown -->
-                        <div class="filter-group">
-                            <label class="filter-label">Status</label>
-                            <div class="filter-dropdown" data-filter="status">
-                                <button type="button" class="filter-trigger" data-trigger>
-                                    <span>Semua Status</span>
-                                    <svg class="filter-trigger-caret" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                    </svg>
-                                </button>
-                                <ul class="filter-menu" data-menu>
-                                    <li class="filter-option" data-value="" data-selected="true"
-                                        data-text="Semua Status">Semua Status</li>
-                                    <li class="filter-option" data-value="PENDING" data-text="Pending">Pending</li>
-                                    <li class="filter-option" data-value="CREDITED" data-text="Credited">Credited</li>
-                                    <li class="filter-option" data-value="UNCREDITED" data-text="Uncredited">Uncredited
-                                    </li>
-                                </ul>
-                                <input type="hidden" name="status" value="{{ request('status') }}" data-input>
-                            </div>
-                        </div>
-
-                        <!-- Validasi Filter Dropdown -->
-                        <div class="filter-group">
-                            <label class="filter-label">Validasi</label>
-                            <div class="filter-dropdown" data-filter="validation">
-                                <button type="button" class="filter-trigger" data-trigger>
-                                    <span>Semua Validasi</span>
-                                    <svg class="filter-trigger-caret" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                    </svg>
-                                </button>
-                                <ul class="filter-menu" data-menu>
-                                    <li class="filter-option" data-value="" data-selected="true"
-                                        data-text="Semua Validasi">Semua Validasi</li>
-                                    <li class="filter-option" data-value="VALID" data-text="Valid">Valid</li>
-                                    <li class="filter-option" data-value="INVALID" data-text="Invalid">Invalid</li>
-                                </ul>
-                                <input type="hidden" name="validation" value="{{ request('validation') }}" data-input>
-                            </div>
-                        </div>
-
-                        <!-- Uploaded By Filter Dropdown -->
-                        <div class="filter-group">
-                            <label class="filter-label">Uploaded By</label>
-                            <div class="filter-dropdown" data-filter="uploaded_by">
-                                <button type="button" class="filter-trigger" data-trigger>
-                                    <span>Semua User</span>
-                                    <svg class="filter-trigger-caret" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                    </svg>
-                                </button>
-                                <ul class="filter-menu" data-menu>
-                                    <li class="filter-option" data-value="" data-selected="true"
-                                        data-text="Semua User">Semua User</li>
-                                    @foreach ($uploaders as $uploader)
-                                        <li class="filter-option" data-value="{{ $uploader->id }}"
-                                            data-text="{{ $uploader->name }}">{{ $uploader->name }}</li>
-                                    @endforeach
-                                </ul>
-                                <input type="hidden" name="uploaded_by" value="{{ request('uploaded_by') }}"
-                                    data-input>
-                            </div>
-                        </div>
-
-                        <!-- Action By Filter Dropdown -->
-                        <div class="filter-group">
-                            <label class="filter-label">Action By</label>
-                            <div class="filter-dropdown" data-filter="action_by">
-                                <button type="button" class="filter-trigger" data-trigger>
-                                    <span>Semua User</span>
-                                    <svg class="filter-trigger-caret" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                    </svg>
-                                </button>
-                                <ul class="filter-menu" data-menu>
-                                    <li class="filter-option" data-value="" data-selected="true"
-                                        data-text="Semua User">Semua User</li>
-                                    @foreach ($actionUsers as $actionUser)
-                                        <li class="filter-option" data-value="{{ $actionUser->id }}"
-                                            data-text="{{ $actionUser->name }}">{{ $actionUser->name }}</li>
-                                    @endforeach
-                                </ul>
-                                <input type="hidden" name="action_by" value="{{ request('action_by') }}" data-input>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="actions-buttons">
-                        <button type="submit" class="btn btn-secondary">
-                            <svg class="btn-icon filter-icon" viewBox="0 0 24 24" fill="none" stroke="white"
-                                stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                            </svg>
-                            <span>Terapkan</span>
-                        </button>
-
-                        @if (request('search') || request('status') || request('validation') || request('uploaded_by') || request('action_by'))
-                            <a href="{{ route('faktur_in.index') }}" class="btn btn-outline">
-                                <svg class="btn-icon x-icon" viewBox="0 0 24 24" fill="none" stroke="#64748b"
-                                    stroke-width="2.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                                <span>Hapus Filter</span>
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- Table -->
-        <div class="table-container">
             @if ($fakturs->count() > 0)
-                <div class="table-responsive">
+                <!-- Table with sticky columns -->
+                <div class="table-scroll-wrapper">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th style="width: 40px; text-align: center;">
-                                    <input type="checkbox" id="selectAll">
+                                <!-- Fixed columns (left) - Checkbox/No, No Faktur, Status -->
+                                <th class="sticky-col col-checkbox">
+                                    <input type="checkbox" id="selectAll" class="custom-checkbox">
                                 </th>
-                                <th style="text-align: center;">No Faktur</th>
-                                <th style="text-align: center;">Nama Penjual</th>
-                                <th style="text-align: center;">NPWP Penjual</th>
-                                <th style="text-align: center;">Tanggal Faktur</th>
-                                <th style="text-align: center;">Harga Jual</th>
-                                <th style="text-align: center;">PPN</th>
-                                <th style="text-align: center;">Score</th>
-                                <th style="text-align: center;">Status</th>
-                                <th style="text-align: center;">Uploaded By</th>
-                                <th style="text-align: center;">Action By</th>
-                                <th style="text-align: center;">Tanggal Compare</th>
-                                <th style="text-align: center;">Approval</th>
-                                <th style="text-align: center;">Aksi</th>
+                                <th class="sticky-col col-faktur">No Faktur</th>
+                                <th class="sticky-col col-status">Status</th>
+
+                                <!-- Scrollable columns -->
+                                <th class="scrollable-col">Nama Penjual</th>
+                                <th class="scrollable-col">NPWP Penjual</th>
+                                <th class="scrollable-col">Tanggal Faktur</th>
+                                <th class="scrollable-col">Harga Jual</th>
+                                <th class="scrollable-col">PPN</th>
+                                <th class="scrollable-col">Score</th>
+                                <th class="scrollable-col">Uploaded By</th>
+                                <th class="scrollable-col">Action By</th>
+                                <th class="scrollable-col">Tanggal Compare</th>
+                                <th class="scrollable-col">Ubah Status</th>
+                                <th class="scrollable-col">Aksi</th>
+
+                                {{-- <!-- Fixed action column (right) -->
+                                <th class="sticky-col-end col-action">Aksi</th> --}}
                             </tr>
                         </thead>
+
                         <tbody>
-                            @foreach ($fakturs as $faktur)
+                            @foreach ($fakturs as $index => $faktur)
                                 @php
                                     $scoreValue = intval(explode('/', $faktur->score)[0]);
                                     $isScoreBelow7 = $scoreValue < 7;
+                                    $displayStatus = in_array($faktur->status_faktur, ['INVALID', 'PENDING'])
+                                        ? 'PENDING'
+                                        : $faktur->status_faktur;
+                                    $statusClass = in_array($faktur->status_faktur, ['INVALID', 'PENDING'])
+                                        ? 'pending'
+                                        : strtolower($faktur->status_faktur);
+                                    $scoreValid = $scoreValue >= 7 ? 'valid' : 'invalid';
                                 @endphp
-                                <tr>
-                                    <td style="text-align: center;">
-                                        <input type="checkbox" class="faktur-checkbox" value="{{ $faktur->id }}">
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-primary">{{ $faktur->nomor_faktur }}</div>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary">{{ $faktur->nama_penjual ?? '-' }}</div>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary">{{ $faktur->npwp_penjual }}</div>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary">{{ $faktur->tanggal_faktur->format('d/m/Y') }}
+                                <tr data-status="{{ strtolower($displayStatus) }}" data-validation="{{ $scoreValid }}"
+                                    data-score="{{ $scoreValue }}">
+                                    <!-- Fixed columns (left) - Checkbox/No, No Faktur, Status -->
+                                    <td class="sticky-col col-checkbox">
+                                        <div class="checkbox-cell">
+                                            <input type="checkbox" class="faktur-checkbox custom-checkbox"
+                                                value="{{ $faktur->id }}">
+                                            <span class="row-number">{{ $fakturs->firstItem() + $index }}</span>
                                         </div>
                                     </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-primary">Rp
-                                            {{ number_format($faktur->harga_jual, 0, ',', '.') }}
-                                        </div>
+                                    <td class="sticky-col col-faktur">
+                                        <span class="cell-faktur">{{ $faktur->nomor_faktur }}</span>
                                     </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary">Rp {{ number_format($faktur->ppn, 0, ',', '.') }}
-                                        </div>
+                                    <td class="sticky-col col-status">
+                                        <span class="status-pill status-{{ $statusClass }}">{{ $displayStatus }}</span>
                                     </td>
-                                    <td style="text-align: center;">
+
+                                    <!-- Scrollable columns -->
+                                    <td class="scrollable-col">{{ $faktur->nama_penjual ?? '-' }}</td>
+                                    <td class="scrollable-col">{{ $faktur->npwp_penjual }}</td>
+                                    <td class="scrollable-col">{{ $faktur->tanggal_faktur->format('d/m/Y') }}</td>
+                                    <td class="scrollable-col">Rp {{ number_format($faktur->harga_jual, 0, ',', '.') }}
+                                    </td>
+                                    <td class="scrollable-col">Rp {{ number_format($faktur->ppn, 0, ',', '.') }}</td>
+                                    <td class="scrollable-col">
                                         <span
-                                            class="score-badge {{ $faktur->score == '7/7' ? 'score-perfect' : 'score-partial' }}">
+                                            class="score-pill {{ $faktur->score == '7/7' ? 'score-perfect' : 'score-partial' }}">
                                             {{ $faktur->formatted_score }}
                                         </span>
                                     </td>
-                                    <td style="text-align: center;">
-                                        @php
-                                            // Mapping INVALID dan PENDING -> PENDING untuk display
-                                            // Karena INVALID adalah status lama untuk data tanpa statusFakturCoretax
-                                            $displayStatus = in_array($faktur->status_faktur, ['INVALID', 'PENDING'])
-                                                ? 'PENDING'
-                                                : $faktur->status_faktur;
-                                            $statusClass = in_array($faktur->status_faktur, ['INVALID', 'PENDING'])
-                                                ? 'pending'
-                                                : strtolower($faktur->status_faktur);
-                                        @endphp
-                                        <span class="status-badge status-{{ $statusClass }}">
-                                            {{ $displayStatus }}
-                                        </span>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary" style="font-size: 0.75rem;">
-                                            {{ $faktur->uploader->name ?? '-' }}
-                                        </div>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary" style="font-size: 0.75rem;">
-                                            {{ $faktur->actionBy->name ?? '-' }}
-                                        </div>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="cell-secondary">{{ $faktur->updated_at->format('d/m/Y H:i') }}
-                                        </div>
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div class="approval-buttons">
+                                    <td class="scrollable-col">{{ $faktur->uploader->name ?? '-' }}</td>
+                                    <td class="scrollable-col">{{ $faktur->actionBy->name ?? '-' }}</td>
+                                    <td class="scrollable-col">{{ $faktur->updated_at->format('d/m/Y H:i') }}</td>
+                                    <td class="scrollable-col">
+                                        <div class="approval-actions">
                                             @if ($faktur->status_faktur === 'CREDITED')
-                                                <!-- Jika CREDITED, tampilkan UNCREDITED dan PENDING -->
-                                                <button type="button"
-                                                    class="btn-approval btn-uncredited {{ $isScoreBelow7 ? 'disabled' : '' }}"
+                                                <button type="button" class="approval-btn btn-uncredited btn-approval"
                                                     data-id="{{ $faktur->id }}" data-status="UNCREDITED"
-                                                    title="Set Uncredited" {{ $isScoreBelow7 ? 'disabled' : '' }}>
-                                                    UNCREDITED
-                                                </button>
-                                                <button type="button"
-                                                    class="btn-approval btn-pending {{ $isScoreBelow7 ? 'disabled' : '' }}"
+                                                    {{ $isScoreBelow7 ? 'disabled' : '' }}>UNCREDITED</button>
+                                                <button type="button" class="approval-btn btn-pending btn-approval"
                                                     data-id="{{ $faktur->id }}" data-status="PENDING"
-                                                    title="Set Pending" {{ $isScoreBelow7 ? 'disabled' : '' }}>
-                                                    PENDING
-                                                </button>
+                                                    {{ $isScoreBelow7 ? 'disabled' : '' }}>PENDING</button>
                                             @elseif ($faktur->status_faktur === 'UNCREDITED')
-                                                <!-- Jika UNCREDITED, tampilkan CREDITED dan PENDING -->
-                                                <button type="button"
-                                                    class="btn-approval btn-credited {{ $isScoreBelow7 ? 'disabled' : '' }}"
+                                                <button type="button" class="approval-btn btn-credited btn-approval"
                                                     data-id="{{ $faktur->id }}" data-status="CREDITED"
-                                                    title="Set Credited" {{ $isScoreBelow7 ? 'disabled' : '' }}>
-                                                    CREDITED
-                                                </button>
-                                                <button type="button"
-                                                    class="btn-approval btn-pending {{ $isScoreBelow7 ? 'disabled' : '' }}"
+                                                    {{ $isScoreBelow7 ? 'disabled' : '' }}>CREDITED</button>
+                                                <button type="button" class="approval-btn btn-pending btn-approval"
                                                     data-id="{{ $faktur->id }}" data-status="PENDING"
-                                                    title="Set Pending" {{ $isScoreBelow7 ? 'disabled' : '' }}>
-                                                    PENDING
-                                                </button>
+                                                    {{ $isScoreBelow7 ? 'disabled' : '' }}>PENDING</button>
                                             @else
-                                                <!-- Jika PENDING atau INVALID, tampilkan hanya CREDITED -->
-                                                <button type="button"
-                                                    class="btn-approval btn-credited {{ $isScoreBelow7 ? 'disabled' : '' }}"
+                                                <button type="button" class="approval-btn btn-credited btn-approval"
                                                     data-id="{{ $faktur->id }}" data-status="CREDITED"
-                                                    title="Set Credited" {{ $isScoreBelow7 ? 'disabled' : '' }}>
-                                                    CREDITED
-                                                </button>
+                                                    {{ $isScoreBelow7 ? 'disabled' : '' }}>CREDITED</button>
                                             @endif
                                         </div>
                                     </td>
+
+
                                     <td style="text-align: center;">
                                         <div class="action-buttons">
                                             <button type="button" class="btn-icon-action btn-view"
@@ -901,56 +1559,112 @@
 
                 <!-- Pagination and Per Page Controls -->
                 <div class="table-footer">
-                    <div class="per-page-control">
-                        <label for="perPageSelect">Data per halaman:</label>
-                        <div class="per-page-dropdown" id="perPageDropdown">
-                            <button type="button" class="per-page-trigger" id="perPageSelect" aria-haspopup="listbox"
-                                aria-expanded="false">
-                                <span class="per-page-current"
-                                    data-current>{{ request('per_page', 5) == 'all' ? 'All Data' : request('per_page', 5) }}</span>
-                                <svg class="per-page-caret" width="12" height="12" viewBox="0 0 12 12"
-                                    aria-hidden="true">
-                                    <path fill="#9ca3af" d="M6 8L2 4h8z" />
-                                </svg>
-                            </button>
-                            <ul class="per-page-menu" role="listbox" tabindex="-1">
-                                <li role="option" data-value="5"
-                                    class="per-page-option {{ request('per_page', 5) == 5 ? 'selected' : '' }}">5</li>
-                                <li role="option" data-value="10"
-                                    class="per-page-option {{ request('per_page') == 10 ? 'selected' : '' }}">10</li>
-                                <li role="option" data-value="20"
-                                    class="per-page-option {{ request('per_page') == 20 ? 'selected' : '' }}">20</li>
-                                <li role="option" data-value="50"
-                                    class="per-page-option {{ request('per_page') == 50 ? 'selected' : '' }}">50</li>
-                                <li role="option" data-value="100"
-                                    class="per-page-option {{ request('per_page') == 100 ? 'selected' : '' }}">100</li>
-                                <li role="option" data-value="500"
-                                    class="per-page-option {{ request('per_page') == 500 ? 'selected' : '' }}">500</li>
-                                <li role="option" data-value="all"
-                                    class="per-page-option {{ request('per_page') == 'all' ? 'selected' : '' }}">All Data
-                                </li>
-                            </ul>
+                    <div class="table-footer-left" style="display: flex; align-items: center; gap: 1rem;">
+                        <!-- Selection Counter -->
+                        <div class="selection-counter" id="selectionCounter">
+                            <span id="selectionCount">0</span> file selected
+                        </div>
+
+                        <div class="per-page-control">
+                            <label for="perPageSelect">Data per halaman:</label>
+                            <div class="per-page-dropdown" id="perPageDropdown">
+                                <button type="button" class="per-page-trigger" id="perPageSelect"
+                                    aria-haspopup="listbox" aria-expanded="false">
+                                    <span class="per-page-current"
+                                        data-current>{{ request('per_page', 5) == 'all' ? 'All Data' : request('per_page', 5) }}</span>
+                                    <svg class="per-page-caret" width="12" height="12" viewBox="0 0 12 12"
+                                        aria-hidden="true">
+                                        <path fill="#9ca3af" d="M6 8L2 4h8z" />
+                                    </svg>
+                                </button>
+                                <ul class="per-page-menu" role="listbox" tabindex="-1">
+                                    <li role="option" data-value="5"
+                                        class="per-page-option {{ request('per_page', 5) == 5 ? 'selected' : '' }}">5</li>
+                                    <li role="option" data-value="10"
+                                        class="per-page-option {{ request('per_page') == 10 ? 'selected' : '' }}">10</li>
+                                    <li role="option" data-value="20"
+                                        class="per-page-option {{ request('per_page') == 20 ? 'selected' : '' }}">20</li>
+                                    <li role="option" data-value="50"
+                                        class="per-page-option {{ request('per_page') == 50 ? 'selected' : '' }}">50</li>
+                                    <li role="option" data-value="100"
+                                        class="per-page-option {{ request('per_page') == 100 ? 'selected' : '' }}">100
+                                    </li>
+                                    <li role="option" data-value="500"
+                                        class="per-page-option {{ request('per_page') == 500 ? 'selected' : '' }}">500
+                                    </li>
+                                    <li role="option" data-value="all"
+                                        class="per-page-option {{ request('per_page') == 'all' ? 'selected' : '' }}">All
+                                        Data
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
 
-                    @if ($fakturs->hasPages())
-                        <div class="pagination-wrapper">
-                            {{ $fakturs->links('vendor.pagination.custom') }}
-                        </div>
-                    @endif
+                    <div class="table-footer-divider"></div>
 
-                    <div class="showing-info">
-                        @if (request('per_page') != 'all')
-                            <span class="showing-text">
-                                {{ $fakturs->firstItem() ?? 0 }} - {{ $fakturs->lastItem() ?? 0 }} dari
-                                {{ $fakturs->total() }}
-                            </span>
-                        @else
-                            <span class="showing-text">
-                                {{ $fakturs->count() }} data
-                            </span>
+                    <div class="table-footer-right" style="display: flex; align-items: center; gap: 1.5rem;">
+                        <div class="showing-info">
+                            @if (request('per_page') != 'all')
+                                <span class="showing-text">
+                                    {{ $fakturs->firstItem() ?? 0 }} - {{ $fakturs->lastItem() ?? 0 }} dari
+                                    {{ $fakturs->total() }}
+                                </span>
+                            @else
+                                <span class="showing-text">
+                                    {{ $fakturs->count() }} data
+                                </span>
+                            @endif
+                        </div>
+
+                        @if ($fakturs->hasPages())
+                            <div class="custom-pagination">
+                                {{-- Previous Page Link --}}
+                                @if ($fakturs->onFirstPage())
+                                    <button class="page-nav disabled" disabled aria-label="@lang('pagination.previous')">
+                                        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 19l-7-7 7-7" />
+                                        </svg>
+                                    </button>
+                                @else
+                                    <a href="{{ $fakturs->previousPageUrl() }}" class="page-nav"
+                                        aria-label="@lang('pagination.previous')">
+                                        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 19l-7-7 7-7" />
+                                        </svg>
+                                    </a>
+                                @endif
+
+                                {{-- Next Page Link --}}
+                                @if ($fakturs->hasMorePages())
+                                    <a href="{{ $fakturs->nextPageUrl() }}" class="page-nav"
+                                        aria-label="@lang('pagination.next')">
+                                        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </a>
+                                @else
+                                    <button class="page-nav disabled" disabled aria-label="@lang('pagination.next')">
+                                        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </button>
+                                @endif
+                            </div>
                         @endif
                     </div>
+
+                    <!-- Close floating bar button -->
+                    <button type="button" class="footer-close-btn" id="footerCloseBtn" title="Sembunyikan">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" />
+                        </svg>
+                    </button>
                 </div>
             @else
                 <div class="empty-state">
@@ -979,9 +1693,15 @@
                 <div class="modal-header">
                     <h2 class="modal-title">Detail Faktur</h2>
                     <button type="button" class="modal-close" onclick="closeDetailModal()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
+                        <div style="width: 24px; height: 24px;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+                                style="width: 100%; height: 100%;">
+                                <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" />
+                                <line x1="6" y1="18" x2="18" y2="6" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
                         </svg>
                     </button>
                 </div>
@@ -998,10 +1718,15 @@
                 <div class="modal-header">
                     <h2 class="modal-title">Ubah Status Faktur</h2>
                     <button type="button" class="modal-close" onclick="closeStatusModal()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <div style="width: 24px; height: 24px;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+                                style="width: 100%; height: 100%;">
+                                <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" />
+                                <line x1="6" y1="18" x2="18" y2="6" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
                     </button>
                 </div>
                 <div class="modal-body">
@@ -1121,18 +1846,87 @@
             background: transparent;
         }
 
-        /* Table Footer Layout */
+        /* Table Footer Layout - Floating Override */
         .table-footer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.6);
+            border-radius: 14px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+            gap: 20px;
+            flex-wrap: nowrap;
+            overflow: visible;
+            z-index: 900;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .table-footer.footer-hidden {
+            transform: translateX(calc(100% + 40px));
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .footer-close-btn {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            background: #fff;
-            border-top: 1px solid #e5e7eb;
-            gap: 30px;
-            flex-wrap: wrap;
-            position: relative;
-            overflow: visible;
+            width: 22px;
+            height: 22px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            color: #9ca3af;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s, color 0.2s;
+            padding: 0;
+            margin-left: 2px;
+        }
+
+        .footer-close-btn:hover {
+            background: rgba(0, 0, 0, 0.07);
+            color: #374151;
+        }
+
+        .footer-reopen-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 900;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.6);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            padding: 8px 14px;
+            font-size: 12px;
+            color: #374151;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .footer-reopen-btn:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.13);
+            transform: translateY(-1px);
+        }
+
+        .table-footer-divider {
+            width: 1px;
+            height: 24px;
+            background: linear-gradient(to bottom, transparent, #d1d5db, transparent);
+            flex-shrink: 0;
         }
 
         .per-page-control {
@@ -1176,12 +1970,12 @@
         /* native filter selects remain unchanged */
 
         .per-page-trigger:hover {
-            border-color: #6366f1;
+            border-color: #002276;
             box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
         }
 
         .per-page-trigger:focus {
-            border-color: #6366f1;
+            border-color: #002276;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
         }
 
@@ -1204,7 +1998,7 @@
             padding: 8px;
             margin: 0;
             list-style: none;
-            z-index: 500;
+            z-index: 950;
             min-width: 120px;
 
             /* Animation properties */
@@ -1253,18 +2047,18 @@
 
         .per-page-option:hover {
             background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
-            color: #6366f1;
+            color: #002276;
             transform: scale(1.02);
         }
 
         .per-page-option.selected {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            background: linear-gradient(135deg, #002276 0%, #002070 100%);
             color: #ffffff;
             box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
         }
 
         .per-page-option.selected:hover {
-            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            background: linear-gradient(135deg, #002070 0%, #4338ca 100%);
             transform: scale(1.02);
         }
 
@@ -1288,6 +2082,7 @@
         .custom-pagination {
             display: flex;
             justify-content: center;
+            gap: 12px;
         }
 
         .pagination {
@@ -1320,38 +2115,69 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #ffffff;
-            color: #4f46e5;
-            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #64748b;
+            border: 1.5px solid #e2e8f0;
             border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
         }
 
-        .page-nav:hover:not(.page-item.disabled .page-nav) {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        .page-nav::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 34, 118, 0.05) 0%, rgba(0, 32, 112, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .page-nav:hover:not(.disabled) {
+            background: linear-gradient(135deg, #002276 0%, #001f66 100%);
             color: #ffffff;
-            border-color: #4f46e5;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            border-color: #002070;
+            box-shadow: 0 8px 16px rgba(0, 32, 112, 0.2), 0 4px 8px rgba(0, 32, 112, 0.15);
             transform: translateY(-2px);
         }
 
-        .page-item.disabled .page-nav {
-            background-color: #fafafa;
-            color: #d1d5db;
-            border-color: #f3f4f6;
-            cursor: not-allowed;
-            box-shadow: none;
+        .page-nav:hover:not(.disabled)::before {
+            opacity: 1;
         }
 
-        .page-item.disabled .page-nav:hover {
-            transform: none;
+        .page-nav:active:not(.disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 32, 112, 0.15), 0 2px 4px rgba(0, 32, 112, 0.1);
+        }
+
+        .page-nav.disabled,
+        .page-nav:disabled {
+            background: #f8fafc;
+            color: #cbd5e1;
+            border: 1.5px solid #e2e8f0;
+            cursor: not-allowed;
+            pointer-events: none;
+            box-shadow: none;
+            opacity: 0.65;
         }
 
         .nav-icon {
             width: 18px;
             height: 18px;
             stroke-width: 2.5;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.25s ease;
+        }
+
+        .page-nav:hover:not(.disabled) .nav-icon {
+            transform: scale(1.1);
         }
 
         /* Go to Page Input */
@@ -1408,8 +2234,8 @@
         .page-input:focus {
             outline: none;
             background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
-            color: #4f46e5;
-            border-color: #6366f1;
+            color: #002070;
+            border-color: #002276;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
         }
 
@@ -1442,8 +2268,9 @@
         /* Responsive Pagination */
         @media (max-width: 1024px) {
             .table-footer {
-                justify-content: center;
-                text-align: center;
+                right: 16px;
+                bottom: 16px;
+                gap: 16px;
             }
 
             .pagination-wrapper {
@@ -1455,8 +2282,12 @@
 
         @media (max-width: 768px) {
             .table-footer {
-                padding: 15px;
-                gap: 15px;
+                right: 12px;
+                bottom: 12px;
+                left: 12px;
+                padding: 10px 14px;
+                gap: 12px;
+                border-radius: 12px;
             }
 
             .pagination {
@@ -1510,7 +2341,12 @@
 
         @media (max-width: 480px) {
             .table-footer {
-                padding: 12px;
+                padding: 8px 12px;
+                gap: 10px;
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                border-radius: 10px;
             }
 
             .pagination {
@@ -1568,8 +2404,303 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('js/fakturs.js') }}"></script>
+    <script src="{{ asset('js/faktur_in/fakturs.js') }}"></script>
     <script>
+        (function() {
+            document.addEventListener('click', function(e) {
+                // Close all dropdowns when clicking outside
+                if (!e.target.closest('.action-menu-btn') && !e.target.closest('.action-dropdown')) {
+                    document.querySelectorAll('.action-dropdown.show').forEach(dropdown => {
+                        dropdown.classList.remove('show');
+                    });
+                }
+            });
+
+            // Toggle action dropdown
+            document.querySelectorAll('.action-menu-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const dropdown = this.nextElementSibling;
+
+                    // Close all other dropdowns
+                    document.querySelectorAll('.action-dropdown.show').forEach(d => {
+                        if (d !== dropdown) d.classList.remove('show');
+                    });
+
+                    // Toggle current dropdown
+                    dropdown.classList.toggle('show');
+                });
+            });
+        })();
+
+        // Tab Filter Handler
+        (function() {
+            const tabs = document.querySelectorAll('.table-tab');
+            const rows = document.querySelectorAll('.data-table tbody tr');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const filter = this.dataset.filter;
+
+                    // Filter rows
+                    rows.forEach(row => {
+                        const status = row.dataset.status;
+                        const validation = row.dataset.validation;
+
+                        if (filter === 'all') {
+                            row.style.display = '';
+                        } else if (filter === 'valid' || filter === 'invalid') {
+                            if (filter === validation) {
+                                row.style.display = '';
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        } else if (filter === status) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    // Renumber visible rows after filtering
+                    renumberVisibleRows();
+
+                    // Update tab counts after filtering (optional)
+                    updateTabCounts();
+                });
+            });
+
+            function renumberVisibleRows() {
+                // Find all visible rows and update their .row-number
+                let visibleRows = Array.from(rows).filter(row => row.style.display !== 'none');
+                visibleRows.forEach((row, idx) => {
+                    let numberCell = row.querySelector('.row-number');
+                    if (numberCell) {
+                        numberCell.textContent = (idx + 1).toString();
+                    }
+                });
+            }
+
+            function updateTabCounts() {
+                let credited = 0,
+                    pending = 0,
+                    uncredited = 0,
+                    valid = 0,
+                    invalid = 0;
+
+                rows.forEach(row => {
+                    const status = row.dataset.status;
+                    const validation = row.dataset.validation;
+
+                    if (status === 'credited') credited++;
+                    else if (status === 'pending') pending++;
+                    else if (status === 'uncredited') uncredited++;
+
+                    if (validation === 'valid') valid++;
+                    else if (validation === 'invalid') invalid++;
+                });
+
+                // Update count displays if they exist
+                const creditedTab = document.querySelector('[data-filter="credited"] .tab-count');
+                const pendingTab = document.querySelector('[data-filter="pending"] .tab-count');
+                const uncreditedTab = document.querySelector('[data-filter="uncredited"] .tab-count');
+                const validTab = document.querySelector('[data-filter="valid"] .tab-count');
+                const invalidTab = document.querySelector('[data-filter="invalid"] .tab-count');
+
+                if (creditedTab) creditedTab.textContent = `(${credited})`;
+                if (pendingTab) pendingTab.textContent = `(${pending})`;
+                if (uncreditedTab) uncreditedTab.textContent = `(${uncredited})`;
+                if (validTab) validTab.textContent = `(${valid})`;
+                if (invalidTab) invalidTab.textContent = `(${invalid})`;
+            }
+        })();
+
+        // Table Search Handler
+        (function() {
+            const searchInput = document.querySelector('.table-search-input');
+            if (!searchInput) return;
+
+            let searchTimeout;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const query = this.value.toLowerCase().trim();
+                    const rows = document.querySelectorAll('.data-table tbody tr');
+
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        if (query === '' || text.includes(query)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                    // Renumber visible rows after search
+                    (function renumberVisibleRows() {
+                        let visibleRows = Array.from(rows).filter(row => row.style.display !==
+                            'none');
+                        visibleRows.forEach((row, idx) => {
+                            let numberCell = row.querySelector('.row-number');
+                            if (numberCell) {
+                                numberCell.textContent = (idx + 1).toString();
+                            }
+                        });
+                    })();
+                }, 300);
+            });
+        })();
+
+        // Refresh Button Handler
+        (function() {
+            const refreshBtn = document.querySelector('.refresh-btn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    this.classList.add('spinning');
+                    window.location.reload();
+                });
+            }
+        })();
+
+        // Select All Checkbox
+        (function() {
+            const selectAllCheckbox = document.querySelector('.data-table thead .custom-checkbox');
+            const rowCheckboxes = document.querySelectorAll('.data-table tbody .faktur-checkbox');
+            const selectionCounter = document.getElementById('selectionCounter');
+            const selectionCount = document.getElementById('selectionCount');
+
+            // Function to get visible row checkboxes
+            function getVisibleRowCheckboxes() {
+                return Array.from(document.querySelectorAll('.data-table tbody .faktur-checkbox')).filter(cb => {
+                    const row = cb.closest('tr');
+                    return row && row.style.display !== 'none';
+                });
+            }
+
+            function updateSelectionCounter() {
+                // Count only visible checked checkboxes
+                const visibleCheckedCount = getVisibleRowCheckboxes().filter(cb => cb.checked).length;
+
+                if (selectionCounter && selectionCount) {
+                    selectionCount.textContent = visibleCheckedCount;
+                    if (visibleCheckedCount > 0) {
+                        selectionCounter.classList.add('show');
+                    } else {
+                        selectionCounter.classList.remove('show');
+                    }
+                }
+            }
+
+            function updateSelectAllState() {
+                if (!selectAllCheckbox) return;
+
+                const visibleCheckboxes = getVisibleRowCheckboxes();
+
+                if (visibleCheckboxes.length === 0) {
+                    selectAllCheckbox.checked = false;
+                    selectAllCheckbox.indeterminate = false;
+                    return;
+                }
+
+                const allChecked = visibleCheckboxes.every(cb => cb.checked);
+                const someChecked = visibleCheckboxes.some(cb => cb.checked);
+
+                selectAllCheckbox.checked = allChecked;
+                selectAllCheckbox.indeterminate = someChecked && !allChecked;
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    const isChecked = this.checked;
+                    getVisibleRowCheckboxes().forEach(checkbox => {
+                        checkbox.checked = isChecked;
+                    });
+                    updateSelectionCounter();
+                });
+            }
+
+            // Add change event to individual checkboxes
+            rowCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    updateSelectionCounter();
+                    updateSelectAllState();
+                });
+            });
+
+            // Hooks for Filter and Search updates
+            const filterTabs = document.querySelectorAll('.table-tab');
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    setTimeout(() => {
+                        updateSelectionCounter();
+                        updateSelectAllState();
+                    }, 10);
+                });
+            });
+
+            const searchInput = document.querySelector('.table-search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    setTimeout(() => {
+                        updateSelectionCounter();
+                        updateSelectAllState();
+                    }, 350);
+                });
+            }
+
+            // Initial update
+            updateSelectAllState();
+        })();
+
+        // ========================================
+        // END DATA TABLE FUNCTIONALITY
+        // ========================================
+
+        // Move floating footer outside data-table-container to escape its
+        // stacking context (position:relative + z-index:1 + overflow:hidden)
+        // which traps position:fixed children and blocks click events.
+        (function() {
+            const tableFooter = document.querySelector('.table-footer');
+            if (!tableFooter) return;
+
+            document.body.appendChild(tableFooter);
+
+            // --- Close / Reopen logic ---
+            const closeBtn = document.getElementById('footerCloseBtn');
+            if (!closeBtn) return;
+
+            // Create the small reopen pill dynamically (added to body)
+            const reopenBtn = document.createElement('button');
+            reopenBtn.type = 'button';
+            reopenBtn.className = 'footer-reopen-btn';
+            reopenBtn.id = 'footerReopenBtn';
+            reopenBtn.title = 'Tampilkan pagination';
+            reopenBtn.innerHTML =
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">' +
+                '<rect x="3" y="3" width="18" height="18" rx="3" stroke-width="2"/>' +
+                '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h8M8 16h5"/>' +
+                '</svg>' +
+                '<span style="font-size:12px;color:#374151;">Pagination</span>';
+            document.body.appendChild(reopenBtn);
+
+            closeBtn.addEventListener('click', function() {
+                tableFooter.classList.add('footer-hidden');
+                setTimeout(function() {
+                    reopenBtn.style.display = 'flex';
+                }, 280);
+            });
+
+            reopenBtn.addEventListener('click', function() {
+                reopenBtn.style.display = 'none';
+                tableFooter.classList.remove('footer-hidden');
+            });
+        })();
+
         // Enhanced dropdown with smooth animations and fixed positioning
         (function() {
             const dropdown = document.getElementById('perPageDropdown');
@@ -1590,16 +2721,19 @@
 
             console.log('Dropdown initialized');
 
+            // Remember original parent so we can restore menu on close
+            const menuOriginalParent = menu.parentNode;
+
             function positionMenu() {
                 const rect = trigger.getBoundingClientRect();
                 const menuHeight = 350; // fixed estimate for consistency
 
-                // Calculate position above trigger
+                // Calculate position above trigger (viewport coordinates)
                 const top = rect.top - menuHeight - 8;
                 const left = rect.left;
                 const width = rect.width;
 
-                // Apply fixed positioning
+                // Apply fixed positioning (relative to viewport since menu is at body level)
                 menu.style.left = left + 'px';
                 menu.style.top = Math.max(10, top) + 'px';
                 menu.style.width = width + 'px';
@@ -1607,8 +2741,11 @@
 
             function open() {
                 console.log('Opening dropdown');
-                // Position first
+                // Move menu to body to escape the backdrop-filter containing block
+                // on .table-footer (backdrop-filter creates a containing block for
+                // position:fixed children, breaking viewport-relative positioning)
                 menu.style.position = 'fixed';
+                document.body.appendChild(menu);
                 positionMenu();
                 // Force visible state immediately to avoid CSS race conditions
                 menu.style.opacity = '1';
@@ -1631,6 +2768,8 @@
                 menu.style.opacity = '';
                 menu.style.visibility = '';
                 menu.style.pointerEvents = '';
+                // Restore menu to its original parent inside the dropdown
+                menuOriginalParent.appendChild(menu);
                 // Re-enable body scroll
                 document.body.style.overflow = '';
             }
@@ -1679,8 +2818,9 @@
             });
 
             // Close on outside click
+            // Also check menu itself since it's moved to body when open
             document.addEventListener('click', (e) => {
-                if (!dropdown.contains(e.target)) {
+                if (!dropdown.contains(e.target) && !menu.contains(e.target)) {
                     close();
                 }
             });
@@ -1756,7 +2896,13 @@
                 const menu = dropdown.querySelector('[data-menu]');
                 const options = dropdown.querySelectorAll('[data-value]');
                 const input = dropdown.querySelector('[data-input]');
-                const triggerText = trigger.querySelector('span');
+
+                // Skip elements that don't have proper dropdown structure
+                if (!trigger || !menu || !options.length) {
+                    return;
+                }
+
+                const triggerText = trigger.querySelector('span') || trigger;
 
                 // Initialize with stored value
                 if (input && input.value) {

@@ -40,6 +40,12 @@ return [
         'webhook_snapint' => env('N8N_WEBHOOK_SNAPINT', 'http://localhost:5678/webhook/compare-snapint'),
         'webhook_change_status' => env('N8N_WEBHOOK_CHANGE_STATUS', 'http://localhost:5678/webhook/changeStatus'),
         'webhook_recompare' => env('N8N_WEBHOOK_RECOMPARE', 'http://localhost:5678/webhook/recompare'),
+        'webhook_create_faktur_out' => env('N8N_WEBHOOK_CREATE_FAKTUR_OUT', 'http://localhost:5678/webhook/faktur/keluaran'),
+        'webhook_update_faktur_out' => env('N8N_WEBHOOK_UPDATE_FAKTUR_OUT', 'http://localhost:5678/webhook/faktur/keluaran/update'),
+        'webhook_upload_faktur_out' => env('N8N_WEBHOOK_UPLOAD_FAKTUR_OUT', 'http://localhost:5678/webhook/faktur/keluaran/upload'),
+        'webhook_cancel_faktur_out' => env('N8N_WEBHOOK_CANCEL_FAKTUR_OUT', 'http://localhost:5678/webhook/faktur/keluaran/cancel'),
+        'webhook_delete_faktur_out' => env('N8N_WEBHOOK_DELETE_FAKTUR_OUT', 'http://localhost:5678/webhook/faktur/keluaran/delete'),
+        'webhook_vendor' => env('N8N_WEBHOOK_VENDOR', 'http://localhost:5678/webhook/vendor'),
     ],
 
 ];

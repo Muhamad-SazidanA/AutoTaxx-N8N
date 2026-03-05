@@ -3,6 +3,49 @@
 // fakturs.js - Faktur list functionality
 // Migrated from invoices.js with naming updates
 
+// Custom success icon SVG
+const CUSTOM_SUCCESS_ICON_SVG = `
+<div style="width: 80px; height: 80px; margin: 0 auto;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 100%; height: 100%; color: #10b981;">
+        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/>
+    </svg>
+</div>`;
+
+// Custom warning/question icon SVG
+const CUSTOM_WARNING_ICON_SVG = `
+<div style="width: 80px; height: 80px; margin: 0 auto;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 100%; height: 100%; color: #f59e0b;">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+    </svg>
+</div>`;
+
+// Custom error icon SVG
+const CUSTOM_ERROR_ICON_SVG = `
+<div style="width: 80px; height: 80px; margin: 0 auto;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 100%; height: 100%; color: #ef4444;">
+        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9l-6 6M9 9l6 6"/>
+    </svg>
+</div>`;
+
+// Helper function to format API error response
+function formatErrorMessage(responseData) {
+    if (responseData.errors && responseData.errors.length > 0) {
+        const error = responseData.errors[0];
+        return {
+            title: error.reason || "Error",
+            message:
+                error.message || responseData.message || "Terjadi kesalahan",
+        };
+    }
+
+    return {
+        title: "Error",
+        message: responseData.message || "Terjadi kesalahan",
+    };
+}
+
 let csrfToken = null;
 const meta = document.querySelector('meta[name="csrf-token"]');
 if (meta) {
@@ -86,12 +129,24 @@ function updateSelectAllState() {
 }
 
 async function quickChangeStatus(id, status, buttonElement) {
+    // Determine button color based on status
+    let confirmButtonColor;
+    if (status === "CREDITED") {
+        confirmButtonColor = "#10b981"; // Green
+    } else if (status === "UNCREDITED") {
+        confirmButtonColor = "#fb923c"; // Orange
+    } else if (status === "PENDING") {
+        confirmButtonColor = "#6b7280"; // Gray
+    } else {
+        confirmButtonColor = "#002276"; // Default blue
+    }
+
     const result = await Swal.fire({
         title: "Konfirmasi Perubahan Status",
         html: `Apakah Anda yakin ingin mengubah status menjadi <strong>${status}</strong>?`,
-        icon: "question",
+        iconHtml: CUSTOM_WARNING_ICON_SVG,
         showCancelButton: true,
-        confirmButtonColor: "#10b981",
+        confirmButtonColor: confirmButtonColor,
         cancelButtonColor: "#6b7280",
         confirmButtonText: "Ya, Ubah Status",
         cancelButtonText: "Batal",
@@ -99,6 +154,7 @@ async function quickChangeStatus(id, status, buttonElement) {
             popup: "animated-popup",
             confirmButton: "animated-button",
             cancelButton: "animated-button",
+            icon: "swal2-icon-custom",
         },
         showClass: {
             popup: "swal2-show",
@@ -117,15 +173,22 @@ async function quickChangeStatus(id, status, buttonElement) {
 
     Swal.fire({
         title: "Memproses...",
-        html: "Sedang mengubah status approval",
+        html: `
+            <p style="font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem;">Sedang mengubah status approval</p>
+            <div class="custom-loader-container">
+                <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                    <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                </svg>
+            </div>
+        `,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
         customClass: {
             popup: "animated-popup",
-        },
-        didOpen: () => {
-            Swal.showLoading();
         },
     });
 
@@ -143,14 +206,15 @@ async function quickChangeStatus(id, status, buttonElement) {
 
         if (responseData.success) {
             await Swal.fire({
-                icon: "success",
+                iconHtml: CUSTOM_SUCCESS_ICON_SVG,
                 title: "Berhasil!",
                 text: "Status berhasil diperbarui",
                 showConfirmButton: false,
-                timer: 1500,
+                timer: 5000,
                 timerProgressBar: true,
                 customClass: {
                     popup: "animated-popup",
+                    icon: "swal2-icon-custom",
                 },
                 showClass: {
                     popup: "swal2-show",
@@ -167,23 +231,25 @@ async function quickChangeStatus(id, status, buttonElement) {
                 },
             });
         } else {
+            const errorInfo = formatErrorMessage(responseData);
             Swal.fire({
-                icon: "error",
-                title: "Gagal!",
-                text: responseData.message || "Gagal memperbarui status",
+                iconHtml: CUSTOM_ERROR_ICON_SVG,
+                title: errorInfo.title,
+                text: errorInfo.message,
                 showConfirmButton: true,
                 confirmButtonText: "OK",
                 confirmButtonColor: "#ef4444",
                 customClass: {
                     popup: "animated-popup",
                     confirmButton: "animated-button",
+                    icon: "custom-error-icon",
                 },
             });
         }
     } catch (error) {
         console.error("Status change error:", error);
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Error!",
             text: "Terjadi kesalahan saat memproses permintaan",
             showConfirmButton: true,
@@ -192,6 +258,7 @@ async function quickChangeStatus(id, status, buttonElement) {
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "custom-error-icon",
             },
         });
     }
@@ -200,15 +267,22 @@ async function quickChangeStatus(id, status, buttonElement) {
 async function viewFaktur(id) {
     Swal.fire({
         title: "Memuat Data...",
-        html: "Sedang mengambil detail faktur",
+        html: `
+            <p style="font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem;">Sedang mengambil detail faktur</p>
+            <div class="custom-loader-container">
+                <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                    <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                </svg>
+            </div>
+        `,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
         customClass: {
             popup: "animated-popup",
-        },
-        didOpen: () => {
-            Swal.showLoading();
         },
     });
 
@@ -226,7 +300,7 @@ async function viewFaktur(id) {
             showDetailModal(result.data);
         } else {
             Swal.fire({
-                icon: "error",
+                iconHtml: CUSTOM_ERROR_ICON_SVG,
                 title: "Gagal!",
                 text: "Gagal memuat detail faktur",
                 showConfirmButton: true,
@@ -235,13 +309,14 @@ async function viewFaktur(id) {
                 customClass: {
                     popup: "animated-popup",
                     confirmButton: "animated-button",
+                    icon: "custom-error-icon",
                 },
             });
         }
     } catch (error) {
         console.error("View error:", error);
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Error!",
             text: "Terjadi kesalahan",
             showConfirmButton: true,
@@ -250,6 +325,7 @@ async function viewFaktur(id) {
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "custom-error-icon",
             },
         });
     }
@@ -259,7 +335,7 @@ async function openDeleteModal(id) {
     const result = await Swal.fire({
         title: "Hapus Faktur",
         html: 'Apakah Anda yakin ingin menghapus faktur ini?<br><small style="color: #6b7280;">Tindakan ini tidak dapat dibatalkan</small>',
-        icon: "warning",
+        iconHtml: CUSTOM_WARNING_ICON_SVG,
         showCancelButton: true,
         confirmButtonColor: "#ef4444",
         cancelButtonColor: "#6b7280",
@@ -267,8 +343,9 @@ async function openDeleteModal(id) {
         cancelButtonText: "Batal",
         customClass: {
             popup: "animated-popup",
-            confirmButton: "animated-button",
+            confirmButton: "animated-button btn-danger",
             cancelButton: "animated-button",
+            icon: "swal2-icon-custom",
         },
     });
 
@@ -284,15 +361,22 @@ function closeDeleteModal() {
 async function confirmDelete(id) {
     Swal.fire({
         title: "Menghapus...",
-        html: "Sedang menghapus faktur",
+        html: `
+            <p style="font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem;">Sedang menghapus faktur</p>
+            <div class="custom-loader-container">
+                <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                    <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                </svg>
+            </div>
+        `,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
         customClass: {
             popup: "animated-popup",
-        },
-        didOpen: () => {
-            Swal.showLoading();
         },
     });
 
@@ -316,7 +400,7 @@ async function confirmDelete(id) {
 
         if (result.success) {
             await Swal.fire({
-                icon: "success",
+                iconHtml: CUSTOM_SUCCESS_ICON_SVG,
                 title: "Berhasil!",
                 text: "Faktur berhasil dihapus",
                 showConfirmButton: false,
@@ -324,6 +408,7 @@ async function confirmDelete(id) {
                 timerProgressBar: true,
                 customClass: {
                     popup: "animated-popup",
+                    icon: "swal2-icon-custom",
                 },
                 willClose: () => {
                     setTimeout(() => {
@@ -334,7 +419,7 @@ async function confirmDelete(id) {
         } else {
             if (response.status === 419) {
                 return Swal.fire({
-                    icon: "error",
+                    iconHtml: CUSTOM_ERROR_ICON_SVG,
                     title: "Sesi Berakhir",
                     text: "Sesi Anda telah berakhir atau token CSRF tidak valid. Silakan refresh halaman dan coba lagi.",
                     showConfirmButton: true,
@@ -343,26 +428,29 @@ async function confirmDelete(id) {
                     customClass: {
                         popup: "animated-popup",
                         confirmButton: "animated-button",
+                        icon: "custom-error-icon",
                     },
                 });
             }
+            const errorInfo = formatErrorMessage(result);
             Swal.fire({
-                icon: "error",
-                title: "Gagal!",
-                text: result.message || "Gagal menghapus faktur",
+                iconHtml: CUSTOM_ERROR_ICON_SVG,
+                title: errorInfo.title,
+                text: errorInfo.message,
                 showConfirmButton: true,
                 confirmButtonText: "OK",
                 confirmButtonColor: "#ef4444",
                 customClass: {
                     popup: "animated-popup",
                     confirmButton: "animated-button",
+                    icon: "custom-error-icon",
                 },
             });
         }
     } catch (error) {
         console.error("Delete error:", error);
         Swal.fire({
-            icon: "error",
+            iconHtml: CUSTOM_ERROR_ICON_SVG,
             title: "Error!",
             text: "Terjadi kesalahan",
             showConfirmButton: true,
@@ -371,11 +459,11 @@ async function confirmDelete(id) {
             customClass: {
                 popup: "animated-popup",
                 confirmButton: "animated-button",
+                icon: "custom-error-icon",
             },
         });
     }
 }
-s;
 function closeStatusModal() {
     const modal = document.getElementById("statusModal");
     if (modal) modal.classList.add("hidden");
@@ -389,18 +477,26 @@ async function submitStatusChange() {
 
     if (!idInput || !idInput.value) {
         Swal.fire({
-            icon: "warning",
+            iconHtml: CUSTOM_WARNING_ICON_SVG,
             title: "ID Faktur kosong",
             text: "Tidak ada faktur yang dipilih",
+            customClass: {
+                popup: "animated-popup",
+                icon: "swal2-icon-custom",
+            },
         });
         return;
     }
 
     if (!selected) {
         Swal.fire({
-            icon: "warning",
+            iconHtml: CUSTOM_WARNING_ICON_SVG,
             title: "Pilih status",
             text: "Silakan pilih status baru",
+            customClass: {
+                popup: "animated-popup",
+                icon: "swal2-icon-custom",
+            },
         });
         return;
     }
@@ -640,7 +736,14 @@ function showDetailModal(data, options = {}) {
     const headerHtml = isPerfectScore
         ? `
         <div class="result-success">
-            <button type="button" class="detail-close-btn" onclick="Swal.close()">✕</button>
+            <button type="button" class="detail-close-btn" onclick="Swal.close()">
+                <div style="width: 20px; height: 20px;">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                        <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <line x1="6" y1="18" x2="18" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+            </button>
             <div class="result-icon result-icon-success">
                 <svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="26" cy="26" r="25" fill="#10b981"/>
@@ -652,7 +755,7 @@ function showDetailModal(data, options = {}) {
                 <span class="score-label">Skor Kecocokan:</span>
                 <span class="score-value score-perfect">${data.score || "N/A"}</span>
             </div>
-            <div class="result-info" style="margin-top: 1rem; padding: 0.75rem; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #10b981;">
+            <div class="result-info" style="margin-top: 1rem; padding: 0.75rem; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #002276;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                     <span style="color: #374151; font-weight: 500;">Status Coretax:</span>
                     <span class="status-badge ${statusCoretaxClass}" style="min-width: 115px; justify-content: center;">${displayStatusCoretax}</span>
@@ -1039,7 +1142,7 @@ function showDetailModal(data, options = {}) {
             <div class="detail-footer" style="margin-top:0.75rem; display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
                 <div></div>
                 <div style="display:flex; gap:0.5rem;">
-                    <button type="button" class="btn btn-primary detail-footer-btn" id="btnUpdateSave" disabled>
+                    <button type="button" class="btn btn-green detail-footer-btn" id="btnUpdateSave" disabled>
                         Update & Simpan
                     </button>
                     <button type="button" class="btn btn-success detail-footer-btn" id="btnUsePjapSave">
@@ -1269,15 +1372,22 @@ function showDetailModal(data, options = {}) {
 
                         Swal.fire({
                             title: "Memproses...",
-                            html: "Mengirim data",
+                            html: `
+                                <p style="font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem;">Mengirim data</p>
+                                <div class="custom-loader-container">
+                                    <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                                        <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                                        <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                                        <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                                        <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                                    </svg>
+                                </div>
+                            `,
                             allowOutsideClick: false,
                             allowEscapeKey: false,
                             showConfirmButton: false,
                             customClass: {
                                 popup: "animated-popup",
-                            },
-                            didOpen: () => {
-                                Swal.showLoading();
                             },
                         });
 
@@ -1297,16 +1407,16 @@ function showDetailModal(data, options = {}) {
                         Swal.close();
 
                         if (!result.success) {
+                            const errorInfo = formatErrorMessage(result);
                             Swal.fire({
-                                icon: "error",
-                                title: "Gagal!",
-                                text:
-                                    result.message ||
-                                    "Gagal melakukan compare ulang faktur",
+                                iconHtml: CUSTOM_ERROR_ICON_SVG,
+                                title: errorInfo.title,
+                                text: errorInfo.message,
                                 confirmButtonColor: "#ef4444",
                                 customClass: {
                                     popup: "animated-popup",
                                     confirmButton: "animated-button",
+                                    icon: "custom-error-icon",
                                 },
                             });
                             return;
@@ -1317,13 +1427,14 @@ function showDetailModal(data, options = {}) {
                     } catch (error) {
                         console.error("Re-compare error:", error);
                         Swal.fire({
-                            icon: "error",
+                            iconHtml: CUSTOM_ERROR_ICON_SVG,
                             title: "Error!",
                             text: "Terjadi kesalahan saat menghubungi server",
                             confirmButtonColor: "#ef4444",
                             customClass: {
                                 popup: "animated-popup",
                                 confirmButton: "animated-button",
+                                icon: "custom-error-icon",
                             },
                         });
                     }

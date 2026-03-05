@@ -85,7 +85,14 @@ class FakturController extends Controller
             ]);
         }
 
-        return view('faktur_in.index', compact('fakturs'));
+        // Count by status for tabs
+        $creditedCount = Faktur::where('status_faktur', 'CREDITED')->count();
+        $pendingCount = Faktur::whereIn('status_faktur', ['PENDING', 'INVALID'])->count();
+        $uncreditedCount = Faktur::where('status_faktur', 'UNCREDITED')->count();
+        $validCount = Faktur::where('score', '>=', 7)->count();
+        $invalidCount = Faktur::where('score', '<', 7)->count();
+
+        return view('faktur_in.index', compact('fakturs', 'creditedCount', 'pendingCount', 'uncreditedCount', 'validCount', 'invalidCount'));
     }
 
     public function upload(Request $request)
@@ -161,7 +168,10 @@ class FakturController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred during upload',
-                'error' => $e->getMessage()
+                'errors' => [[
+                    'reason' => 'Kesalahan Jaringan',
+                    'message' => 'Cobalah beberapa saat lagi'
+                ]]
             ], 500);
         }
     }
@@ -281,7 +291,10 @@ class FakturController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal menyimpan faktur',
-                'error' => $e->getMessage()
+                'errors' => [[
+                    'reason' => 'Kesalahan Jaringan',
+                    'message' => 'Cobalah beberapa saat lagi'
+                ]]
             ], 500);
         }
     }
@@ -328,7 +341,10 @@ class FakturController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validasi gagal',
-                'errors' => $validator->errors()
+                'errors' => [[
+                    'reason' => 'Kesalahan Jaringan',
+                    'message' => 'Cobalah beberapa saat lagi'
+                ]]
             ], 422);
         }
 
@@ -372,8 +388,12 @@ class FakturController extends Controller
             if (!$result['success']) {
                 return response()->json([
                     'success' => false,
-                    'message' => $result['message']
-                ], 400);
+                    'message' => $result['message'] ?? 'Failed to change status',
+                    'errors' => $result['errors'] ?? [[
+                        'reason' => 'Kesalahan Jaringan',
+                        'message' => 'Cobalah beberapa saat lagi'
+                    ]]
+                ], $result['code'] ?? 400);
             }
 
             DB::beginTransaction();
@@ -415,7 +435,10 @@ class FakturController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal mengubah status',
-                'error' => $e->getMessage()
+                'errors' => [[
+                    'reason' => 'Kesalahan Jaringan',
+                    'message' => 'Cobalah beberapa saat lagi'
+                ]]
             ], 500);
         }
     }

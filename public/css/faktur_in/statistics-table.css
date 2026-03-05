@@ -41,7 +41,7 @@
 }
 
 .stat-card.stat-credited {
-    color: #10b981;
+    color: #002276;
     background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
 }
 
@@ -344,7 +344,7 @@
 
 .per-page-select:focus {
     outline: none;
-    border-color: #4f46e5;
+    border-color: #002070;
     box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
 

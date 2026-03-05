@@ -16,6 +16,13 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check() || auth()->user()->role !== 'admin') {
+            // Return JSON for AJAX requests or DELETE/PUT/PATCH methods
+            if ($request->expectsJson() || in_array($request->method(), ['DELETE', 'PUT', 'PATCH'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized action.'
+                ], 403);
+            }
             abort(403, 'Unauthorized action.');
         }
 
